@@ -536,67 +536,37 @@ section { padding: 80px 48px; }
 
 .problem-section { background: var(--surface); transition: background var(--transition); }
 
-.problem-grid {
+.problem-list {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 40px;
+  border-top: 2px solid var(--border);
+  transition: border-color var(--transition);
 }
 
-/* Scroll-in animation for problem cards */
-@keyframes cardFadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-.problem-card {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 36px 32px;
-  transition: background var(--transition), border-color var(--transition),
-              transform 0.55s cubic-bezier(0.4,0,0.2,1), box-shadow 0.25s ease;
+.problem-item {
+  padding: 40px 32px 40px 0;
+  border-right: 1px solid var(--border);
   opacity: 0;
-  transform: translateY(30px);
-  cursor: default;
+  transform: translateY(14px);
+  transition: opacity 0.5s ease, transform 0.5s ease, border-color var(--transition);
 }
+.problem-item:last-child  { border-right: none; }
+.problem-item:not(:first-child) { padding-left: 32px; }
+.problem-item.visible { opacity: 1; transform: translateY(0); }
+.problem-item:nth-child(1).visible { transition-delay: 0s; }
+.problem-item:nth-child(2).visible { transition-delay: 0.15s; }
+.problem-item:nth-child(3).visible { transition-delay: 0.30s; }
 
-.problem-card.visible {
-  animation: cardFadeIn 0.55s ease-out both;
-  transform: translateY(0);
-}
-
-.problem-card:nth-child(1).visible { animation-delay: 0s;    transition-delay: 0s; }
-.problem-card:nth-child(2).visible { animation-delay: 0.18s; transition-delay: 0.18s; }
-.problem-card:nth-child(3).visible { animation-delay: 0.36s; transition-delay: 0.36s; }
-
-.problem-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--card-hover-shadow);
-  border-color: var(--accent);
-}
-
-.problem-card.visible:hover {
-  transition-delay: 0s;
-  animation-play-state: paused;
-}
-
-.problem-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: var(--badge-bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.problem-item-bar {
+  width: 32px;
+  height: 3px;
+  background: var(--accent);
+  border-radius: 2px;
   margin-bottom: 20px;
-  color: var(--accent);
-  transition: background var(--transition), color var(--transition), transform 0.3s ease;
-}
-.problem-card:hover .problem-icon {
-  transform: scale(1.1) rotate(-3deg);
+  transition: background var(--transition);
 }
 
-.problem-card h3 {
+.problem-item h3 {
   font-size: 19px;
   font-weight: 700;
   color: var(--text-1);
@@ -604,7 +574,7 @@ section { padding: 80px 48px; }
   transition: color var(--transition);
 }
 
-.problem-card p {
+.problem-item p {
   font-size: 15px;
   color: var(--text-2);
   line-height: 1.65;
@@ -613,66 +583,243 @@ section { padding: 80px 48px; }
 
 /* ─── HOW IT WORKS ───────────────────────────────────────────────── */
 
-.steps-grid {
+.pipeline-track {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  gap: 16px;
   position: relative;
+  margin-top: 56px;
 }
 
-.step {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 28px 24px;
+/* Connecting line through the node circles */
+.pipeline-track::before {
+  content: '';
+  position: absolute;
+  top: 19px;
+  left: calc(100% / 10);
+  right: calc(100% / 10);
+  height: 2px;
+  background: var(--border);
+  z-index: 0;
+  transition: background var(--transition);
+}
+
+.pipeline-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 8px;
   position: relative;
-  transition: background var(--transition), border-color var(--transition),
-              transform 0.25s ease, box-shadow 0.25s ease;
+  z-index: 1;
   cursor: default;
 }
-.step:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--card-hover-shadow);
-  border-color: var(--accent);
-  z-index: 2;
-}
 
-.step:not(:last-child)::after {
-  content: '→';
-  position: absolute;
-  right: -16px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--accent);
-  font-size: 18px;
-  z-index: 2;
-  transition: color var(--transition);
-}
-
-.step-num {
+.node-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 36px;
+  font-size: 13px;
   font-weight: 700;
-  color: var(--accent);
-  opacity: 0.3;
-  margin-bottom: 12px;
-  line-height: 1;
-  transition: color var(--transition), opacity 0.25s;
+  color: var(--text-2);
+  margin-bottom: 20px;
+  flex-shrink: 0;
+  transition: background var(--transition), border-color var(--transition), color var(--transition);
 }
-.step:hover .step-num { opacity: 1; }
+.pipeline-node:hover .node-circle {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-on);
+}
 
-.step h3 {
-  font-size: 16px;
+.node-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
   font-weight: 700;
   color: var(--text-1);
   margin-bottom: 8px;
   transition: color var(--transition);
 }
 
-.step p {
+.node-desc {
   font-size: 13px;
   color: var(--text-2);
   line-height: 1.6;
+  transition: color var(--transition);
+}
+
+/* ─── INTERACTIVE PIPELINE PANEL ─────────────────────────────────── */
+
+.pipeline-node { cursor: pointer; }
+
+.pipeline-node.active .node-circle {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-on);
+}
+
+.pipeline-node.active .node-title { color: var(--accent); }
+
+.step-panel {
+  margin-top: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 36px 40px;
+  display: flex;
+  gap: 48px;
+  align-items: flex-start;
+  min-height: 196px;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.step-panel-text { flex: 1; }
+
+.step-panel-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+  transition: color var(--transition);
+}
+
+.step-panel-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--text-1);
+  margin-bottom: 12px;
+  transition: color var(--transition);
+}
+
+.step-panel-desc {
+  font-size: 15px;
+  color: var(--text-2);
+  line-height: 1.7;
+  transition: color var(--transition);
+}
+
+.step-panel-mock {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.mock-job-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-1);
+  margin-bottom: 10px;
+  transition: color var(--transition);
+}
+
+.mock-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  transition: border-color var(--transition);
+}
+.mock-row:last-of-type { border-bottom: none; }
+.mock-label { color: var(--text-3); transition: color var(--transition); }
+.mock-value { color: var(--text-1); font-weight: 500; transition: color var(--transition); }
+
+.mock-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text-2);
+  padding: 4px 0;
+  transition: color var(--transition);
+}
+.mock-line.total {
+  border-top: 1px solid var(--border);
+  margin-top: 6px;
+  padding-top: 8px;
+  font-weight: 700;
+  color: var(--text-1);
+  transition: border-color var(--transition), color var(--transition);
+}
+.mock-send-btn {
+  margin-top: 12px;
+  background: var(--accent);
+  color: var(--accent-on);
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-block;
+  transition: background var(--transition);
+}
+.mock-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-2);
+  margin-bottom: 10px;
+  transition: color var(--transition);
+}
+.mock-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  transition: background var(--transition);
+}
+.mock-note {
+  font-size: 12px;
+  color: var(--text-2);
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--border);
+  transition: color var(--transition), border-color var(--transition);
+}
+.mock-note:last-of-type { border-bottom: none; }
+.mock-paid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-1);
+  margin-bottom: 16px;
+  transition: color var(--transition);
+}
+.mock-paid-icon {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-on);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background var(--transition);
+}
+.mock-stats { display: flex; gap: 16px; }
+.mock-stat { flex: 1; }
+.mock-stat-val {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-1);
+  transition: color var(--transition);
+}
+.mock-stat-label {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 2px;
   transition: color var(--transition);
 }
 
@@ -1269,25 +1416,19 @@ footer {
     <div class="section-tag">The problem</div>
     <h2 class="section-title">Running a trade is hard enough. Admin shouldn't make it harder.</h2>
     <p class="section-sub">Most tradespeople lose hundreds of pounds a month to forgotten invoices, late payments, and jobs falling through the cracks.</p>
-    <div class="problem-grid">
-      <div class="problem-card">
-        <div class="problem-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
-        </div>
+    <div class="problem-list">
+      <div class="problem-item">
+        <div class="problem-item-bar"></div>
         <h3>Quotes never followed up</h3>
         <p>You're on-site all day. By the time you're back home, three leads have gone cold — and one of them was £4,000 of work.</p>
       </div>
-      <div class="problem-card">
-        <div class="problem-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        </div>
+      <div class="problem-item">
+        <div class="problem-item-bar"></div>
         <h3>Invoicing at midnight</h3>
         <p>You finish a job, then spend your evening writing up invoices, chasing payments, and trying to remember what you actually charged.</p>
       </div>
-      <div class="problem-card">
-        <div class="problem-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
-        </div>
+      <div class="problem-item">
+        <div class="problem-item-bar"></div>
         <h3>Cash flow gaps you can't see</h3>
         <p>You don't know which customers owe you money until you check your bank. By then, a 30-day invoice is 60 days overdue.</p>
       </div>
@@ -1301,33 +1442,29 @@ footer {
     <div class="section-tag">How it works</div>
     <h2 class="section-title">Five stages. One dashboard. Zero spreadsheets.</h2>
     <p class="section-sub">Every job moves through GraftLog's pipeline from first contact to final payment.</p>
-    <div class="steps-grid">
-      <div class="step">
-        <div class="step-num">01</div>
-        <h3>Enquiry</h3>
-        <p>Log a new lead in 10 seconds — name, number, what they need.</p>
+    <div class="pipeline-track">
+      <div class="pipeline-node" data-step="0">
+        <div class="node-circle">01</div>
+        <div class="node-title">Enquiry</div>
       </div>
-      <div class="step">
-        <div class="step-num">02</div>
-        <h3>Quote</h3>
-        <p>Build and send a professional quote directly from the app. One tap.</p>
+      <div class="pipeline-node" data-step="1">
+        <div class="node-circle">02</div>
+        <div class="node-title">Quote</div>
       </div>
-      <div class="step">
-        <div class="step-num">03</div>
-        <h3>In Progress</h3>
-        <p>Activate the job when work starts. Track days on-site and notes.</p>
+      <div class="pipeline-node" data-step="2">
+        <div class="node-circle">03</div>
+        <div class="node-title">In Progress</div>
       </div>
-      <div class="step">
-        <div class="step-num">04</div>
-        <h3>Invoice</h3>
-        <p>Convert your quote to an invoice automatically. Send with one tap.</p>
+      <div class="pipeline-node" data-step="3">
+        <div class="node-circle">04</div>
+        <div class="node-title">Invoice</div>
       </div>
-      <div class="step">
-        <div class="step-num">05</div>
-        <h3>Paid</h3>
-        <p>Mark it paid and see your cash flow update in real time.</p>
+      <div class="pipeline-node" data-step="4">
+        <div class="node-circle">05</div>
+        <div class="node-title">Paid</div>
       </div>
     </div>
+    <div id="stepPanel" class="step-panel"></div>
   </div>
 </section>
 
@@ -1444,7 +1581,7 @@ footer {
         <div class="pricing-desc">Try every feature, no commitment</div>
         <ul class="pricing-features">
           <li>Full pipeline access</li>
-          <li>Up to 10 jobs</li>
+          <li>Unlimited jobs during trial</li>
           <li>Quotes & invoices</li>
           <li>PDF export</li>
           <li>Payment reminders</li>
@@ -1721,8 +1858,101 @@ function churnJob() {
 // Churn every 3 seconds
 setInterval(churnJob, 3000);
 
+/* ─── INTERACTIVE PIPELINE STEPPER ──────────────────────────────────── */
+
+const stepMeta = [
+  {
+    label: 'Step 01 — Enquiry',
+    title: 'Log a new lead in seconds',
+    desc: 'A customer calls about a job. Before you get back in the van, you\'ve logged their name, number, and what they need. No more leads going cold.',
+    mock: `<div class="mock-job-title">New enquiry</div>
+           <div class="mock-row"><span class="mock-label">Customer</span><span class="mock-value">Dave Thornton</span></div>
+           <div class="mock-row"><span class="mock-label">Phone</span><span class="mock-value">07712 345 678</span></div>
+           <div class="mock-row"><span class="mock-label">Job</span><span class="mock-value">Kitchen install</span></div>`
+  },
+  {
+    label: 'Step 02 — Quote',
+    title: 'Send a professional quote in one tap',
+    desc: 'Build a branded quote with line items and your logo. Send it as a PDF directly from your phone. Customer sees it before a competitor even calls back.',
+    mock: `<div class="mock-job-title">Quote — Thornton kitchen</div>
+           <div class="mock-line"><span>Labour (4 days)</span><span>£1,200</span></div>
+           <div class="mock-line"><span>Materials</span><span>£840</span></div>
+           <div class="mock-line total"><span>Total</span><span>£2,040</span></div>
+           <div class="mock-send-btn">Send quote</div>`
+  },
+  {
+    label: 'Step 03 — In Progress',
+    title: 'Track the job while you work',
+    desc: 'Activate the job when work starts. Log notes and photos on-site. Your whole team sees where every job is at — no more "where are we with the Thornton job?" calls.',
+    mock: `<div class="mock-status"><div class="mock-dot"></div>Day 2 of 4 · Thornton kitchen</div>
+           <div class="mock-note">Worktop layout marked up</div>
+           <div class="mock-note">Plumber confirmed for Thu</div>
+           <div class="mock-note">Photo added: underfloor prep</div>`
+  },
+  {
+    label: 'Step 04 — Invoice',
+    title: 'Convert quote to invoice automatically',
+    desc: 'Job done. One tap converts the accepted quote into a branded invoice. Send it while you\'re still on-site. Customers can pay by card instantly from the PDF.',
+    mock: `<div class="mock-job-title">Invoice #0042</div>
+           <div class="mock-line"><span>Kitchen install</span><span>£2,040</span></div>
+           <div class="mock-line total"><span>Due 21 Apr 2025</span><span>£2,040</span></div>
+           <div class="mock-send-btn">Send invoice</div>`
+  },
+  {
+    label: 'Step 05 — Paid',
+    title: 'Watch your cash flow update in real time',
+    desc: 'Payment lands. GraftLog marks the job paid and updates your dashboard. Outstanding balance drops to zero. No chasing, no spreadsheets, no midnight admin.',
+    mock: `<div class="mock-paid"><div class="mock-paid-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>Paid · £2,040</div>
+           <div class="mock-stats">
+             <div class="mock-stat"><div class="mock-stat-val">£8,240</div><div class="mock-stat-label">This month</div></div>
+             <div class="mock-stat"><div class="mock-stat-val">£0</div><div class="mock-stat-label">Outstanding</div></div>
+           </div>`
+  }
+];
+
+const pipelineNodes = document.querySelectorAll('.pipeline-node');
+const stepPanel    = document.getElementById('stepPanel');
+let activeStep     = 0;
+let autoInterval   = null;
+const STEP_MS      = 3800;
+
+function renderPanel(idx) {
+  const d = stepMeta[idx];
+  stepPanel.innerHTML = `
+    <div class="step-panel-text">
+      <div class="step-panel-label">${d.label}</div>
+      <div class="step-panel-title">${d.title}</div>
+      <p class="step-panel-desc">${d.desc}</p>
+    </div>
+    <div class="step-panel-mock">${d.mock}</div>`;
+}
+
+function activateStep(idx) {
+  pipelineNodes.forEach((n, i) => n.classList.toggle('active', i === idx));
+  renderPanel(idx);
+  activeStep = idx;
+}
+
+function startAuto() {
+  clearInterval(autoInterval);
+  autoInterval = setInterval(() => {
+    activateStep((activeStep + 1) % pipelineNodes.length);
+  }, STEP_MS);
+}
+
+pipelineNodes.forEach((node, idx) => {
+  node.addEventListener('click', () => {
+    clearInterval(autoInterval);
+    activateStep(idx);
+    startAuto();
+  });
+});
+
+activateStep(0);
+startAuto();
+
 /* ─── SCROLL ANIMATION: PROBLEM CARDS ─────────────────────────────── */
-const problemCards = document.querySelectorAll('.problem-card');
+const problemCards = document.querySelectorAll('.problem-item');
 
 const observer = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
@@ -1735,7 +1965,7 @@ const observer = new IntersectionObserver((entries) => {
   });
 }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
 
-problemCards.forEach(card => observer.observe(card));
+problemCards.forEach(item => observer.observe(item));
 </script>
 
 </body>
