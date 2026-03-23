@@ -3,41 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GraftLog — Palette Explorer</title>
+<title>GraftLog</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 
-/* ─── PALETTE DEFINITIONS ─────────────────────────────────────────── */
-
 :root {
   --radius: 10px;
   --radius-lg: 16px;
   --transition: 0.35s cubic-bezier(0.4,0,0.2,1);
-}
 
-/* 1. Workshop Cream — warm artisan, GraftLog signature */
-[data-palette="1"] {
-  --bg:          #FAF7F2;
-  --surface:     #F0EBE4;
-  --surface-hi:  #E8DDD3;
-  --border:      #D8CFCA;
-  --text-1:      #1C1510;
-  --text-2:      #6B5E52;
-  --text-3:      #A09080;
-  --accent:      #B8945A;
-  --accent-hi:   #D4A96A;
-  --accent-on:   #FFFFFF;
-  --nav-bg:      rgba(250,247,242,0.92);
-  --badge-bg:    #EFE3D4;
-  --badge-text:  #7A5535;
-  --tag:         #1C1510;
-  --card-hover-shadow: 0 8px 32px rgba(28,21,16,0.10);
-}
-
-/* 2. Slate & Amber — professional blue-gray with warm amber */
-[data-palette="2"] {
+  /* Slate & Amber */
   --bg:          #F4F6FA;
   --surface:     #E8EDF6;
   --surface-hi:  #DCE4F0;
@@ -55,63 +32,6 @@
   --card-hover-shadow: 0 8px 32px rgba(26,37,64,0.10);
 }
 
-/* 3. Sage Workshop — earthy green, outdoor trades */
-[data-palette="3"] {
-  --bg:          #F2F5F0;
-  --surface:     #E4EDEA;
-  --surface-hi:  #D6E5DF;
-  --border:      #C0D4CC;
-  --text-1:      #182820;
-  --text-2:      #456055;
-  --text-3:      #80A898;
-  --accent:      #D4802A;
-  --accent-hi:   #E8922E;
-  --accent-on:   #FFFFFF;
-  --nav-bg:      rgba(242,245,240,0.92);
-  --badge-bg:    #D6EDDF;
-  --badge-text:  #1E5035;
-  --tag:         #182820;
-  --card-hover-shadow: 0 8px 32px rgba(24,40,32,0.10);
-}
-
-/* 4. Stone & Rust — warm stone with terracotta */
-[data-palette="4"] {
-  --bg:          #F6F3EF;
-  --surface:     #EDE8E0;
-  --surface-hi:  #E2D9CE;
-  --border:      #CEC5B8;
-  --text-1:      #281E15;
-  --text-2:      #786558;
-  --text-3:      #A8998A;
-  --accent:      #C4552A;
-  --accent-hi:   #D8623A;
-  --accent-on:   #FFFFFF;
-  --nav-bg:      rgba(246,243,239,0.92);
-  --badge-bg:    #F5DDD5;
-  --badge-text:  #7A2810;
-  --tag:         #281E15;
-  --card-hover-shadow: 0 8px 32px rgba(40,30,21,0.10);
-}
-
-/* 5. Parchment & Navy — classic heritage, trusted trade */
-[data-palette="5"] {
-  --bg:          #F9F6EE;
-  --surface:     #EEEAD8;
-  --surface-hi:  #E4DEC8;
-  --border:      #D0C8B0;
-  --text-1:      #0E1E3C;
-  --text-2:      #4A587A;
-  --text-3:      #8898B8;
-  --accent:      #C48C28;
-  --accent-hi:   #D89E3A;
-  --accent-on:   #FFFFFF;
-  --nav-bg:      rgba(249,246,238,0.92);
-  --badge-bg:    #E0D8B8;
-  --badge-text:  #4A3A10;
-  --tag:         #0E1E3C;
-  --card-hover-shadow: 0 8px 32px rgba(14,30,60,0.10);
-}
-
 /* ─── BASE RESET ──────────────────────────────────────────────────── */
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -122,6 +42,7 @@ body {
   color: var(--text-1);
   transition: background var(--transition), color var(--transition);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
@@ -1207,83 +1128,6 @@ footer {
   text-decoration: none;
 }
 
-/* ─── PALETTE SWITCHER ───────────────────────────────────────────── */
-
-.palette-switcher {
-  position: fixed;
-  bottom: 32px;
-  right: 32px;
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-}
-
-.palette-toggle {
-  background: #1C1510;
-  color: white;
-  border: none;
-  padding: 12px 20px;
-  border-radius: 40px;
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.22);
-}
-.palette-toggle:hover { background: #2C2218; }
-
-.palette-panel {
-  background: white;
-  border-radius: 16px;
-  padding: 16px;
-  box-shadow: 0 8px 40px rgba(0,0,0,0.18);
-  display: none;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 220px;
-}
-.palette-panel.open { display: flex; }
-
-.palette-option {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  cursor: pointer;
-  border: 2px solid transparent;
-  transition: all 0.2s;
-}
-.palette-option:hover { background: #F4F4F4; }
-.palette-option.selected { border-color: #1C1510; background: #FAF9F8; }
-
-.palette-swatches { display: flex; gap: 3px; }
-
-.palette-swatch {
-  width: 16px; height: 16px;
-  border-radius: 4px;
-  flex-shrink: 0;
-}
-
-.palette-name {
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 600;
-  font-size: 13px;
-  color: #1C1510;
-}
-
-.palette-hint { font-size: 11px; color: #9A8A7A; margin-top: 1px; }
-
-.sw1-a { background: #FAF7F2; } .sw1-b { background: #B8945A; } .sw1-c { background: #1C1510; }
-.sw2-a { background: #F4F6FA; } .sw2-b { background: #D4861E; } .sw2-c { background: #1A2540; }
-.sw3-a { background: #F2F5F0; } .sw3-b { background: #D4802A; } .sw3-c { background: #182820; }
-.sw4-a { background: #F6F3EF; } .sw4-b { background: #C4552A; } .sw4-c { background: #281E15; }
-.sw5-a { background: #F9F6EE; } .sw5-b { background: #C48C28; } .sw5-c { background: #0E1E3C; }
 
 /* ─── HAMBURGER ─────────────────────────────────────────────────── */
 
@@ -1499,9 +1343,7 @@ footer {
     text-align: center;
   }
 
-  /* Palette switcher */
-  .palette-switcher { bottom: 20px; right: 16px; }
-  .palette-panel { min-width: 200px; }
+
 }
 
 /* ─── RESPONSIVE: SMALL MOBILE (≤ 480px) ────────────────────────── */
@@ -1529,7 +1371,7 @@ footer {
 </style>
 </head>
 
-<body data-palette="2">
+<body>
 
 <!-- ─── NAV ─────────────────────────────────────────────────────── -->
 <nav>
@@ -1946,103 +1788,7 @@ footer {
   </div>
 </footer>
 
-<!-- ─── PALETTE SWITCHER ──────────────────────────────────────────── -->
-<div class="palette-switcher">
-  <div class="palette-panel" id="palettePanel">
-    <div class="palette-option" data-p="1" onclick="setPalette(1)">
-      <div class="palette-swatches">
-        <div class="palette-swatch sw1-a"></div>
-        <div class="palette-swatch sw1-b"></div>
-        <div class="palette-swatch sw1-c"></div>
-      </div>
-      <div>
-        <div class="palette-name">Workshop Cream</div>
-        <div class="palette-hint">Warm artisan · gold brown</div>
-      </div>
-    </div>
-    <div class="palette-option selected" data-p="2" onclick="setPalette(2)">
-      <div class="palette-swatches">
-        <div class="palette-swatch sw2-a"></div>
-        <div class="palette-swatch sw2-b"></div>
-        <div class="palette-swatch sw2-c"></div>
-      </div>
-      <div>
-        <div class="palette-name">Slate & Amber ✓</div>
-        <div class="palette-hint">Cool blue-gray · warm amber</div>
-      </div>
-    </div>
-    <div class="palette-option" data-p="3" onclick="setPalette(3)">
-      <div class="palette-swatches">
-        <div class="palette-swatch sw3-a"></div>
-        <div class="palette-swatch sw3-b"></div>
-        <div class="palette-swatch sw3-c"></div>
-      </div>
-      <div>
-        <div class="palette-name">Sage Workshop</div>
-        <div class="palette-hint">Earthy green · landscaping</div>
-      </div>
-    </div>
-    <div class="palette-option" data-p="4" onclick="setPalette(4)">
-      <div class="palette-swatches">
-        <div class="palette-swatch sw4-a"></div>
-        <div class="palette-swatch sw4-b"></div>
-        <div class="palette-swatch sw4-c"></div>
-      </div>
-      <div>
-        <div class="palette-name">Stone & Rust</div>
-        <div class="palette-hint">Warm stone · terracotta</div>
-      </div>
-    </div>
-    <div class="palette-option" data-p="5" onclick="setPalette(5)">
-      <div class="palette-swatches">
-        <div class="palette-swatch sw5-a"></div>
-        <div class="palette-swatch sw5-b"></div>
-        <div class="palette-swatch sw5-c"></div>
-      </div>
-      <div>
-        <div class="palette-name">Parchment & Navy</div>
-        <div class="palette-hint">Heritage · trusted trade</div>
-      </div>
-    </div>
-  </div>
-  <button class="palette-toggle" onclick="togglePanel()">
-    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M8 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm4 3a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM4 8a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm3.5 3.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm4 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg>
-    <span id="toggleLabel">Slate & Amber</span>
-  </button>
-</div>
-
 <script>
-/* ─── PALETTE SWITCHER ─────────────────────────────────────────────── */
-const palettes = { 1:'Workshop Cream', 2:'Slate & Amber', 3:'Sage Workshop', 4:'Stone & Rust', 5:'Parchment & Navy' };
-let currentPalette = 2;
-let panelOpen = false;
-
-function setPalette(n) {
-  document.body.setAttribute('data-palette', n);
-  currentPalette = n;
-  document.querySelectorAll('.palette-option').forEach(el => {
-    el.classList.toggle('selected', parseInt(el.dataset.p) === n);
-  });
-  document.getElementById('toggleLabel').textContent = palettes[n];
-}
-
-function togglePanel() {
-  panelOpen = !panelOpen;
-  document.getElementById('palettePanel').classList.toggle('open', panelOpen);
-}
-
-document.addEventListener('click', e => {
-  if (!e.target.closest('.palette-switcher')) {
-    panelOpen = false;
-    document.getElementById('palettePanel').classList.remove('open');
-  }
-});
-
-document.addEventListener('keydown', e => {
-  const n = parseInt(e.key);
-  if (n >= 1 && n <= 5) setPalette(n);
-});
-
 /* ─── ANIMATION 1: PIPELINE PHASE CYCLING (8s loop) ───────────────── */
 const pills = [0,1,2,3,4].map(i => document.getElementById('pill-' + i));
 let activePhase = 0;
