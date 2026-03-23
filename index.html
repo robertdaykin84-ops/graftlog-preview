@@ -1285,6 +1285,247 @@ footer {
 .sw4-a { background: #F6F3EF; } .sw4-b { background: #C4552A; } .sw4-c { background: #281E15; }
 .sw5-a { background: #F9F6EE; } .sw5-b { background: #C48C28; } .sw5-c { background: #0E1E3C; }
 
+/* ─── HAMBURGER ─────────────────────────────────────────────────── */
+
+.nav-hamburger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-1);
+  border-radius: 8px;
+  padding: 0;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.nav-hamburger:hover { background: var(--surface); }
+
+.nav-ham-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  pointer-events: none;
+}
+
+.nav-ham-bars span {
+  display: block;
+  width: 20px;
+  height: 2px;
+  background: var(--text-1);
+  border-radius: 2px;
+  transition: transform 0.28s cubic-bezier(0.4,0,0.2,1),
+              opacity   0.2s ease;
+}
+
+.nav-hamburger.is-open .nav-ham-bars span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-hamburger.is-open .nav-ham-bars span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.nav-hamburger.is-open .nav-ham-bars span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* Mobile nav drawer */
+.nav-mobile-menu {
+  display: none;
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
+  background: var(--nav-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 20px 20px;
+  flex-direction: column;
+  gap: 0;
+  z-index: 98;
+  transition: background var(--transition), border-color var(--transition);
+  animation: slideDown 0.22s ease-out;
+}
+.nav-mobile-menu.open { display: flex; }
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.nav-mobile-menu > a {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-1);
+  text-decoration: none;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  transition: color 0.2s, border-color var(--transition);
+}
+.nav-mobile-menu > a:hover { color: var(--accent); }
+
+.nav-mobile-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ─── RESPONSIVE: TABLET (≤ 900px) ──────────────────────────────── */
+
+@media (max-width: 900px) {
+  nav { padding: 0 32px; }
+
+  .hero {
+    padding: 72px 32px 60px;
+    gap: 48px;
+  }
+
+  section { padding: 64px 32px; }
+
+  .hero h1 { font-size: 44px; }
+  .section-title { font-size: 34px; }
+
+  .features-grid { grid-template-columns: repeat(2, 1fr); }
+  .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
+
+  .footer-grid { grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
+
+  .step-panel { padding: 28px 32px; gap: 32px; }
+  .step-panel-mock { width: 200px; }
+}
+
+/* ─── RESPONSIVE: MOBILE (≤ 768px) ──────────────────────────────── */
+
+@media (max-width: 768px) {
+  /* Nav */
+  nav { padding: 0 20px; }
+  .nav-links { display: none !important; }
+  .nav-cta { display: none !important; }
+  .nav-hamburger { display: flex; }
+
+  /* Hero — text only on mobile, visual hidden */
+  .hero {
+    padding: 48px 20px 44px;
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .hero-visual { display: none; }
+  .hero h1 { font-size: 34px; line-height: 1.12; }
+  .hero p  { font-size: 16px; max-width: 100%; }
+  .hero-cta { flex-wrap: wrap; gap: 12px; }
+  .hero-note { font-size: 12px; }
+
+  /* All sections */
+  section { padding: 52px 20px; }
+  .section-title { font-size: 26px; max-width: 100%; line-height: 1.2; }
+  .section-sub   { font-size: 15px; max-width: 100%; margin-bottom: 36px; }
+
+  /* Problem grid */
+  .problem-list {
+    grid-template-columns: 1fr;
+    border-top: none;
+  }
+  .problem-item {
+    padding: 24px 0;
+    border-right: none !important;
+    border-top: 1px solid var(--border);
+  }
+  .problem-item:not(:first-child) { padding-left: 0 !important; }
+  .problem-item:first-child { border-top: 2px solid var(--border); padding-top: 24px; }
+
+  /* Pipeline track — fit on screen, no scroll */
+  .pipeline-track-wrap {
+    overflow-x: visible;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 0;
+  }
+  .pipeline-track {
+    min-width: 0;
+    margin-top: 24px;
+  }
+  .pipeline-track::before { top: 15px; }
+  .pipeline-node { padding: 0 4px; }
+  .node-circle {
+    width: 32px;
+    height: 32px;
+    font-size: 11px;
+    margin-bottom: 10px;
+  }
+  .node-title { font-size: 11px; }
+
+  /* Step panel — tall min-height keeps panel stable as steps animate, no scroll jump */
+  .step-panel {
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px 20px;
+    min-height: 460px;
+  }
+  .step-panel-mock { width: 100%; }
+
+  /* Features */
+  .features-grid { grid-template-columns: 1fr; gap: 12px; }
+
+  /* Testimonials */
+  .testimonials-grid { grid-template-columns: 1fr; gap: 12px; }
+
+  /* Pricing */
+  .pricing-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    max-width: 480px;
+  }
+  .pricing-card.featured { order: -1; } /* Pro first on mobile */
+
+  /* CTA banner */
+  .cta-inner {
+    flex-direction: column;
+    gap: 24px;
+    text-align: center;
+    align-items: center;
+  }
+  .cta-section h2 { font-size: 24px; max-width: 100%; }
+
+  /* Footer */
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-bottom: 40px;
+  }
+  .footer-grid > div:first-child { grid-column: 1 / -1; }
+  footer { padding: 48px 20px 32px; }
+  .footer-bottom {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
+
+  /* Palette switcher */
+  .palette-switcher { bottom: 20px; right: 16px; }
+  .palette-panel { min-width: 200px; }
+}
+
+/* ─── RESPONSIVE: SMALL MOBILE (≤ 480px) ────────────────────────── */
+
+@media (max-width: 480px) {
+  .hero h1 { font-size: 28px; }
+  .section-title { font-size: 22px; }
+  .cta-section h2 { font-size: 20px; }
+
+  .btn { font-size: 14px; padding: 9px 18px; }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .footer-grid > div:first-child { grid-column: 1; }
+  .footer-legal { flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+  .pricing-grid { max-width: 100%; }
+
+  /* Hero CTA: stack buttons full width on very small screens */
+  .hero-cta .btn { width: 100%; justify-content: center; }
+}
+
 </style>
 </head>
 
@@ -1306,11 +1547,30 @@ footer {
     <li><a href="#">Pricing</a></li>
     <li><a href="#">Blog</a></li>
   </ul>
-  <div style="display:flex;gap:12px;align-items:center">
-    <a class="btn btn-outline" href="#">Log in</a>
-    <a class="btn btn-primary" href="#">Start free trial</a>
+  <div class="nav-cta" style="display:flex;gap:12px;align-items:center">
+    <a class="btn btn-outline" href="https://app.graftlog.co.uk/sign-in">Log in</a>
+    <a class="btn btn-primary" href="https://app.graftlog.co.uk/sign-up">Start free trial</a>
   </div>
+  <button class="nav-hamburger" id="navHamburger" aria-label="Open menu" aria-expanded="false">
+    <div class="nav-ham-bars">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </button>
 </nav>
+
+<!-- Mobile nav drawer -->
+<div class="nav-mobile-menu" id="navMobileMenu" role="navigation" aria-label="Mobile navigation">
+  <a href="#">Features</a>
+  <a href="#">How it works</a>
+  <a href="#">Pricing</a>
+  <a href="#">Blog</a>
+  <div class="nav-mobile-cta">
+    <a class="btn btn-outline" href="https://app.graftlog.co.uk/sign-in" style="justify-content:center">Log in</a>
+    <a class="btn btn-primary" href="https://app.graftlog.co.uk/sign-up" style="justify-content:center">Start free trial</a>
+  </div>
+</div>
 
 <!-- ─── HERO ─────────────────────────────────────────────────────── -->
 <section style="padding:0">
@@ -1323,11 +1583,11 @@ footer {
       <h1>Every Job. Tracked from <em>First Call</em> to Final Payment.</h1>
       <p>GraftLog manages your full job pipeline — enquiries, quotes, scheduling, invoicing, and payments — so you can spend less time on admin and more time on the tools.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="#" style="font-size:16px;padding:13px 28px;">
+        <a class="btn btn-primary" href="https://app.graftlog.co.uk/sign-up" style="font-size:16px;padding:13px 28px;">
           Get started free
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"/></svg>
         </a>
-        <a class="btn btn-outline" href="#">Watch demo</a>
+        <a class="btn btn-outline" href="https://app.graftlog.co.uk/sign-up">Watch demo</a>
       </div>
       <p class="hero-note" style="margin-top:16px;">Free for 14 days. No card required. Cancel anytime.</p>
     </div>
@@ -1442,6 +1702,7 @@ footer {
     <div class="section-tag">How it works</div>
     <h2 class="section-title">Five stages. One dashboard. Zero spreadsheets.</h2>
     <p class="section-sub">Every job moves through GraftLog's pipeline from first contact to final payment.</p>
+    <div class="pipeline-track-wrap">
     <div class="pipeline-track">
       <div class="pipeline-node" data-step="0">
         <div class="node-circle">01</div>
@@ -1464,6 +1725,7 @@ footer {
         <div class="node-title">Paid</div>
       </div>
     </div>
+    </div><!-- /.pipeline-track-wrap -->
     <div id="stepPanel" class="step-panel"></div>
   </div>
 </section>
@@ -1574,7 +1836,7 @@ footer {
     <div class="pricing-grid">
 
       <!-- Free Trial -->
-      <div class="pricing-card" onclick="window.location.href='#signup'" role="link" tabindex="0">
+      <div class="pricing-card" onclick="window.location.href='https://app.graftlog.co.uk/sign-up'" role="link" tabindex="0">
         <div class="free-badge">14-day trial</div>
         <div class="pricing-tier">Free Trial</div>
         <div class="pricing-price free-price">Free<span style="font-size:16px"> · no card</span></div>
@@ -1586,11 +1848,11 @@ footer {
           <li>PDF export</li>
           <li>Payment reminders</li>
         </ul>
-        <a class="btn btn-outline" href="#" style="width:100%;justify-content:center">Start for free</a>
+        <a class="btn btn-outline" href="https://app.graftlog.co.uk/sign-up" style="width:100%;justify-content:center">Start for free</a>
       </div>
 
       <!-- Pro — featured -->
-      <div class="pricing-card featured" onclick="window.location.href='#signup'" role="link" tabindex="0">
+      <div class="pricing-card featured" onclick="window.location.href='https://app.graftlog.co.uk/sign-up'" role="link" tabindex="0">
         <div class="pricing-badge">Most Popular</div>
         <div class="pricing-tier">Pro</div>
         <div class="pricing-price">£29<span>/mo</span></div>
@@ -1603,11 +1865,11 @@ footer {
           <li>Xero / QuickBooks sync</li>
           <li>Priority support</li>
         </ul>
-        <a class="btn btn-primary" href="#" style="width:100%;justify-content:center">Start free trial</a>
+        <a class="btn btn-primary" href="https://app.graftlog.co.uk/sign-up" style="width:100%;justify-content:center">Start free trial</a>
       </div>
 
       <!-- Business -->
-      <div class="pricing-card" onclick="window.location.href='#signup'" role="link" tabindex="0">
+      <div class="pricing-card" onclick="window.location.href='https://app.graftlog.co.uk/sign-up'" role="link" tabindex="0">
         <div class="pricing-tier">Business</div>
         <div class="pricing-price">£49<span>/mo</span></div>
         <div class="pricing-desc">For multi-team trade firms</div>
@@ -1619,7 +1881,7 @@ footer {
           <li>API access</li>
           <li>Dedicated account manager</li>
         </ul>
-        <a class="btn btn-outline" href="#" style="width:100%;justify-content:center">Start free trial</a>
+        <a class="btn btn-outline" href="https://app.graftlog.co.uk/sign-up" style="width:100%;justify-content:center">Start free trial</a>
       </div>
 
     </div>
@@ -1630,7 +1892,7 @@ footer {
 <section class="cta-section">
   <div class="cta-inner">
     <h2>Stop working evenings on admin. Start your free trial today.</h2>
-    <a class="btn btn-cta-white" href="#" style="font-size:16px;padding:14px 32px;">
+    <a class="btn btn-cta-white" href="https://app.graftlog.co.uk/sign-up" style="font-size:16px;padding:14px 32px;">
       Get GraftLog free
       <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"/></svg>
     </a>
@@ -1950,6 +2212,37 @@ pipelineNodes.forEach((node, idx) => {
 
 activateStep(0);
 startAuto();
+
+/* ─── HAMBURGER MENU ─────────────────────────────────────────────── */
+const hamburger   = document.getElementById('navHamburger');
+const mobileMenu  = document.getElementById('navMobileMenu');
+let menuOpen      = false;
+
+function toggleMenu(force) {
+  menuOpen = (force !== undefined) ? force : !menuOpen;
+  mobileMenu.classList.toggle('open', menuOpen);
+  hamburger.classList.toggle('is-open', menuOpen);
+  hamburger.setAttribute('aria-expanded', menuOpen);
+}
+
+hamburger.addEventListener('click', (e) => {
+  e.stopPropagation();
+  toggleMenu();
+});
+
+document.addEventListener('click', (e) => {
+  if (menuOpen && !e.target.closest('#navMobileMenu') && !e.target.closest('#navHamburger')) {
+    toggleMenu(false);
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && menuOpen) toggleMenu(false);
+});
+
+mobileMenu.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => toggleMenu(false));
+});
 
 /* ─── SCROLL ANIMATION: PROBLEM CARDS ─────────────────────────────── */
 const problemCards = document.querySelectorAll('.problem-item');
