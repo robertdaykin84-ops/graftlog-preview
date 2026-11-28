@@ -394,7 +394,7 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
   .copy h2 { font-size: 1.16rem; }
   .ledger { display: none; }
   .tear { border-left: 0; border-top: 2px dashed var(--rule); padding: 14px 0 16px; align-items: flex-start; }
-  .sheet-box { width: min(100%, calc(100svh - 340px)); }
+  .sheet-box { width: min(100%, calc(100svh - 310px)); }
   .note { grid-template-columns: 1fr; }
   .note div { padding-left: 0; }
   .notepad { background: repeating-linear-gradient(180deg, #fff 0 43px, var(--rule) 43px 44px); }
@@ -717,7 +717,7 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
   menu.addEventListener('click', e => { if (e.target.closest('.sheetmenu a')) menu.open = false; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const short = innerWidth > 860 ? innerHeight < 720 : innerHeight < 560;
+  const short = innerWidth > 860 ? innerHeight < 720 : innerHeight < 660;
   if (reduce || short) return; // the static page is already complete: filled sheet, paid stamp, all five steps listed
   const root = document.documentElement;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
