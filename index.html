@@ -1,2011 +1,792 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GraftLog</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>GraftLog: job management software for UK tradespeople</title>
+<meta name="description" content="GraftLog manages your full job pipeline, from first call to final payment. Built for UK tradespeople.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,800;0,900;1,400&family=Reenie+Beanie&display=swap">
 <style>
-
+/* Layout: the whole page is one duplicate book. Counterfoil left, tear-off sheet right, perforations between sheets. */
 :root {
-  --radius: 10px;
-  --radius-lg: 16px;
-  --transition: 0.35s cubic-bezier(0.4,0,0.2,1);
-
-  /* Slate & Amber */
-  --bg:          #F4F6FA;
-  --surface:     #E8EDF6;
-  --surface-hi:  #DCE4F0;
-  --border:      #C8D2E2;
-  --text-1:      #1A2540;
-  --text-2:      #4A5A78;
-  --text-3:      #8090A8;
-  --accent:      #D4861E;
-  --accent-hi:   #E89A2E;
-  --accent-on:   #FFFFFF;
-  --nav-bg:      rgba(244,246,250,0.92);
-  --badge-bg:    #FDE9C8;
-  --badge-text:  #7A4A10;
-  --tag:         #1A2540;
-  --card-hover-shadow: 0 8px 32px rgba(26,37,64,0.10);
+  --slate: #1A2540;
+  --slate-2: #4A5A78;
+  --slate-3: #8090A8;
+  --rule: #C8D2E2;
+  --desk: #DCE4F0;
+  --paper-2: #F4F6FA;
+  --paper: #FCFDFE;
+  --amber: #D4861E;
+  --amber-hi: #E89A2E;
+  --dup: #FDE9C8;
+  --dup-ink: #7A4A10;
+  --print: "Libre Franklin", "Franklin Gothic Medium", "Helvetica Neue", Arial, sans-serif;
+  --typed: "Courier Prime", "Courier New", Courier, monospace;
+  --hand: "Reenie Beanie", "Bradley Hand", "Segoe Print", cursive;
+  --nav-h: 60px;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
 }
-
-/* ─── BASE RESET ──────────────────────────────────────────────────── */
-
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scrollbar-color: var(--slate-3) var(--desk); }
 body {
-  font-family: 'Inter', sans-serif;
-  background: var(--bg);
-  color: var(--text-1);
-  transition: background var(--transition), color var(--transition);
+  margin: 0;
+  background: var(--desk);
+  color: var(--slate);
+  font-family: var(--print);
+  font-size: 17px;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
+::selection { background: var(--amber-hi); color: var(--slate); }
+a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+.wrap { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 
-h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; letter-spacing: -0.02em; }
-
-/* ─── NAV ─────────────────────────────────────────────────────────── */
-
-nav {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: var(--nav-bg);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border);
-  padding: 0 48px;
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  transition: background var(--transition), border-color var(--transition);
+/* Binding strip */
+.binding {
+  position: sticky; top: 0; z-index: 30;
+  height: var(--nav-h);
+  background: var(--slate);
+  color: var(--paper-2);
+  display: flex; align-items: center; gap: 28px;
+  padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px));
 }
+.mark { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -0.01em; text-decoration: none; }
+.mark svg { width: 26px; height: 26px; padding: 5px; border-radius: 6px; background: var(--amber); fill: var(--slate); }
+.binding nav { display: flex; gap: 26px; margin-left: 12px; font-size: 15px; font-weight: 500; }
+.binding nav a { text-decoration: none; opacity: 0.82; transition: opacity 150ms; }
+.binding nav a:hover { opacity: 1; text-decoration: underline; }
+.binding .right { margin-left: auto; display: flex; align-items: center; gap: 18px; font-size: 15px; font-weight: 500; }
+.login { text-decoration: none; font-weight: 600; white-space: nowrap; }
+.login:hover { text-decoration: underline; }
 
-.nav-logo {
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 20px;
-  color: var(--text-1);
-  letter-spacing: -0.04em;
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: color var(--transition);
-}
-
-.nav-logo-icon {
-  width: 28px;
-  height: 28px;
-  background: var(--accent);
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background var(--transition);
-}
-
-.nav-logo-icon svg { fill: var(--accent-on); }
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  list-style: none;
-}
-
-.nav-links a {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text-2);
-  text-decoration: none;
-  transition: color 0.2s;
-}
-.nav-links a:hover { color: var(--text-1); }
-
+/* Buttons: an inked pad you press */
 .btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 22px;
-  border-radius: var(--radius);
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 600;
-  font-size: 15px;
-  cursor: pointer;
-  border: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  font: 800 16px/1 var(--print); letter-spacing: -0.005em;
+  padding: 15px 24px;
+  border-radius: 4px;
   text-decoration: none;
-  transition: background var(--transition), color var(--transition), transform 0.15s, border-color 0.2s;
+  background: var(--amber); color: var(--slate);
+  box-shadow: 0 3px 0 #9A5E10, 0 10px 18px -10px rgba(26, 37, 64, 0.55);
+  transition: translate 120ms var(--out), box-shadow 120ms var(--out), background 150ms;
 }
-.btn:active { transform: scale(0.97); }
+.btn:hover { background: var(--amber-hi); }
+.btn:active { translate: 0 3px; box-shadow: 0 0 0 #9A5E10, 0 4px 8px -6px rgba(26, 37, 64, 0.5); }
+.btn.small { padding: 11px 16px; font-size: 14px; }
+.btn.plain { background: transparent; color: var(--slate); box-shadow: inset 0 0 0 2px var(--slate); }
+.btn.plain:hover { background: var(--slate); color: var(--paper); }
+.btn.plain:active { translate: 0 1px; }
 
-.btn-primary {
-  background: var(--accent);
-  color: var(--accent-on);
-}
-.btn-primary:hover { background: var(--accent-hi); }
-
-.btn-outline {
-  background: transparent;
-  color: var(--text-1);
-  border: 1.5px solid var(--border);
-}
-.btn-outline:hover { border-color: var(--accent); color: var(--accent); }
-
-/* ─── HERO ────────────────────────────────────────────────────────── */
-
-.hero {
-  padding: 100px 48px 80px;
-  max-width: 1200px;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 80px;
-  align-items: center;
-}
-
-.hero-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--badge-bg);
-  color: var(--badge-text);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 5px 12px;
-  border-radius: 20px;
-  margin-bottom: 20px;
-  transition: background var(--transition), color var(--transition);
-}
-
-.hero-tag-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  transition: background var(--transition);
-  animation: pulse-dot 2s ease-in-out infinite;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(0.8); }
-}
-
-.hero h1 {
-  font-size: 52px;
-  line-height: 1.08;
-  font-weight: 700;
-  margin-bottom: 20px;
-  color: var(--text-1);
-  transition: color var(--transition);
-}
-
-.hero h1 em {
-  font-style: normal;
-  color: var(--accent);
-  transition: color var(--transition);
-}
-
-.hero p {
-  font-size: 18px;
-  line-height: 1.6;
-  color: var(--text-2);
-  margin-bottom: 36px;
-  max-width: 460px;
-  transition: color var(--transition);
-}
-
-.hero-cta {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.hero-note {
-  font-size: 13px;
-  color: var(--text-3);
-  transition: color var(--transition);
-}
-
-/* Pipeline visual */
-.hero-visual {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.pipeline-card {
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  padding: 20px 24px;
-  border: 1px solid var(--border);
-  transition: background var(--transition), border-color var(--transition),
-              transform 0.25s ease, box-shadow 0.25s ease;
-  cursor: default;
-}
-.pipeline-card:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--card-hover-shadow);
-  border-color: var(--accent);
-}
-
-.pipeline-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-
-.pipeline-stage {
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  transition: color var(--transition);
-}
-
-.stage-badge {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 12px;
-  transition: background 0.3s, color 0.3s;
-}
-
-.stage-badge.active {
-  background: var(--accent);
-  color: var(--accent-on);
-}
-
-.stage-badge.done {
-  background: var(--surface-hi);
-  color: var(--text-2);
-}
-
-.stage-badge.pending {
-  background: var(--badge-bg);
-  color: var(--badge-text);
-}
-
-/* Job list with overflow for animation */
-.pipeline-jobs {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  overflow: hidden;
+/* The pad */
+.pad {
   position: relative;
+  max-width: 1180px;
+  margin: 0 auto 0;
+  background: var(--paper);
+  box-shadow: 0 40px 70px -50px rgba(26, 37, 64, 0.6);
 }
+.pad::before, .pad::after { content: ""; position: absolute; inset: 0; z-index: -1; }
+.pad::before { background: var(--dup); translate: 9px 0; box-shadow: 0 0 0 1px rgba(122, 74, 16, 0.12); }
+.pad::after { background: var(--paper); translate: -8px 0; box-shadow: 0 0 0 1px var(--rule); }
+.perf {
+  height: 13px;
+  background:
+    radial-gradient(circle at 50% 50%, var(--desk) 2.6px, transparent 3.1px) 0 0 / 15px 13px repeat-x;
+  border-block: 1px solid transparent;
+}
+section { scroll-margin-top: calc(var(--nav-h) + 12px); }
+.sheet-pad { padding-block: clamp(56px, 8vw, 104px); }
+.inner { max-width: 1040px; margin-inline: auto; }
 
-/* Animated job card — fixed height prevents resize during job churn */
-#jobList {
-  height: 190px;
+/* Letterhead */
+.letterhead { padding-block: clamp(34px, 5.2vw, 64px) clamp(26px, 3.4vw, 40px); }
+.lh-top { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; font-size: 14px; font-weight: 600; color: var(--slate-2); }
+.serial { font-family: var(--typed); font-weight: 700; font-size: 22px; color: #B86F12; display: inline-flex; align-items: baseline; gap: 8px; }
+.serial small { font: 600 14px var(--print); color: var(--slate-2); }
+.wheel { display: inline-block; height: 1em; line-height: 1; overflow: hidden; vertical-align: -0.12em; }
+.wheel span { display: block; }
+h1 {
+  margin-top: clamp(14px, 2vw, 22px);
+  font-weight: 900;
+  font-size: clamp(2.5rem, 7.1vw, 5.6rem);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  max-width: 14ch;
 }
+.lh-bottom { margin-top: clamp(22px, 3vw, 34px); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: end; }
+.lede { font-size: clamp(1.05rem, 1.5vw, 1.24rem); color: var(--slate-2); max-width: 52ch; }
+.cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; }
+.cta-row p { flex-basis: 100%; font-size: 14.5px; color: var(--slate-2); }
+.cta-row p + p { margin-top: -6px; }
+.cta-row p a, .sign small a { color: var(--slate); font-weight: 600; }
 
-.job-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 14px;
-  background: var(--bg);
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  transition: background var(--transition), border-color var(--transition),
-              transform 0.2s ease, box-shadow 0.2s ease;
-  cursor: default;
+/* The job: counterfoil + tear-off sheet */
+.job { position: relative; border-top: 2px solid var(--slate); }
+.stage { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+.foil { padding: clamp(22px, 3vw, 40px) clamp(20px, 3vw, 40px) clamp(22px, 3vw, 40px) 0; display: flex; flex-direction: column; gap: clamp(16px, 2.4vh, 28px); min-width: 0; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.step { position: relative; display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 12px; padding: 7px 0; font-weight: 800; font-size: clamp(1.05rem, 1.7vw, 1.4rem); letter-spacing: -0.015em; }
+.step time { font: 400 13px var(--typed); color: var(--slate-2); }
+.box { width: 22px; height: 22px; border: 2px solid var(--slate); border-radius: 2px; position: relative; }
+.box svg { position: absolute; left: -3px; top: -8px; width: 32px; height: 32px; overflow: visible; }
+.box path, .ring path, .strike path, .circ path, .sig path {
+  fill: none; stroke: var(--slate); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 0;
 }
-.job-row:hover {
-  transform: translateX(3px);
-  border-color: var(--accent);
-  box-shadow: -3px 0 0 var(--accent);
-}
+.nm { justify-self: start; }
+.ring { position: absolute; left: 22px; top: 50%; width: calc(var(--w, 120px) + 34px); height: 44px; translate: 0 -50%; pointer-events: none; overflow: visible; opacity: 0; }
+.ring path { stroke: var(--amber); stroke-width: 2.5; }
+.copies { position: relative; }
+.copy h2 { font-weight: 800; font-size: clamp(1.25rem, 2.1vw, 1.75rem); line-height: 1.12; letter-spacing: -0.02em; }
+.copy p { margin-top: 10px; color: var(--slate-2); font-size: clamp(0.98rem, 1.25vw, 1.06rem); max-width: 40ch; }
+.copy + .copy { margin-top: 22px; }
+.ledger { display: flex; gap: 28px; font-family: var(--typed); }
+.ledger div { display: grid; }
+.ledger b { font-size: clamp(1.3rem, 2.2vw, 1.8rem); }
+.ledger span { font: 500 13px var(--print); color: var(--slate-2); }
+.hint { margin-top: auto; font-size: 13.5px; color: var(--slate-2); display: none; align-items: center; gap: 8px; }
+.hint svg { width: 14px; height: 18px; }
 
-.job-name {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--text-1);
-  transition: color var(--transition);
+.tear {
+  position: relative; min-width: 0;
+  border-left: 2px dashed var(--rule);
+  padding: clamp(18px, 2.6vw, 34px) 0 clamp(18px, 2.6vw, 34px) clamp(18px, 3vw, 40px);
+  display: flex; align-items: center; justify-content: center;
 }
-
-.job-meta {
-  font-size: 12px;
-  color: var(--text-3);
-  transition: color var(--transition);
+.sheet-box { position: relative; width: min(100%, 680px); container-type: inline-size; }
+.sheet {
+  position: relative;
+  background: var(--paper);
+  color: var(--slate);
+  border: 1.5px solid var(--slate);
+  font-size: clamp(11px, 2.35cqw, 15px);
+  padding: 4.2cqw 4.4cqw 4.6cqw;
+  box-shadow: 0 18px 30px -22px rgba(26, 37, 64, 0.55);
+  transition: background 200ms, color 200ms;
 }
-
-.job-amount {
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--accent);
-  transition: color var(--transition);
-  flex-shrink: 0;
-  margin-left: 12px;
-}
-
-/* Job enter/exit animations */
-@keyframes jobSlideIn {
-  from { transform: translateY(24px); opacity: 0; }
-  to   { transform: translateY(0);    opacity: 1; }
-}
-@keyframes jobSlideOut {
-  from { transform: translateY(0);    opacity: 1; max-height: 60px; margin-bottom: 0; }
-  to   { transform: translateY(-16px); opacity: 0; max-height: 0;   margin-bottom: -8px; }
-}
-
-.job-row.entering {
-  animation: jobSlideIn 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards;
-}
-.job-row.exiting {
-  animation: jobSlideOut 0.35s ease-in forwards;
-  pointer-events: none;
-}
-
-/* Badge count pop animation */
-@keyframes badgePop {
-  0%   { transform: scale(1); }
-  40%  { transform: scale(1.25); }
-  100% { transform: scale(1); }
-}
-.badge-pop { animation: badgePop 0.35s ease-out; }
-
-/* Pipeline flow bar */
-.pipeline-flow {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 16px 24px;
-  background: var(--surface);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border);
-  margin-bottom: 4px;
-  transition: background var(--transition), border-color var(--transition),
-              transform 0.25s ease, box-shadow 0.25s ease;
-  cursor: default;
-}
-.pipeline-flow:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--card-hover-shadow);
-}
-
-.flow-step {
-  flex: 1;
+.sheet.dup { background: var(--dup); color: var(--dup-ink); border-color: var(--dup-ink); }
+.sheet.dup .lbl, .sheet.dup th { color: var(--dup-ink); }
+.sheet.dup .f, .sheet.dup td, .sheet.dup th, .sheet.dup .tot td, .sheet.dup .sh-head { border-color: rgba(122, 74, 16, 0.35); }
+.sheet.dup .daybox { border-color: var(--dup-ink); }
+.sheet.dup .daybox path { stroke: var(--dup-ink); }
+.sh-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid currentColor; padding-bottom: 2.2cqw; }
+.doc { font-weight: 900; font-size: 5.4cqw; line-height: 1; letter-spacing: -0.03em; height: 1em; overflow: hidden; }
+.doc span { display: block; height: 1em; transition: translate 420ms var(--out); }
+.sheet.inv .doc span { translate: 0 -100%; }
+.sh-head .no { font: 700 3.3cqw var(--typed); }
+.fields { display: grid; grid-template-columns: 1.15fr 1fr; }
+.f { border-bottom: 1px solid var(--rule); padding: 1.9cqw 0 1.3cqw; min-width: 0; }
+.f:nth-child(odd) { border-right: 1px solid var(--rule); padding-right: 2cqw; }
+.f:nth-child(even) { padding-left: 2.4cqw; }
+.lbl { display: block; font-weight: 600; font-size: 0.78em; color: var(--slate-2); }
+.val { font: 700 1.24em/1.3 var(--typed); display: block; white-space: nowrap; }
+.ty { position: relative; display: inline-block; }
+.ty .ghost { visibility: hidden; }
+.ty .live { position: absolute; left: 0; top: 0; white-space: nowrap; }
+.ty.on:not(.done) .live::after { content: ""; display: inline-block; width: 0.5em; height: 1em; margin-left: 1px; background: currentColor; vertical-align: -0.16em; }
+table.items { width: 100%; border-collapse: collapse; margin-top: 2.4cqw; font-size: 1em; }
+.items th { text-align: left; font-weight: 600; font-size: 0.78em; color: var(--slate-2); border-bottom: 1px solid var(--rule); padding: 0 0 0.9cqw; }
+.items th:last-child, .items td:last-child { text-align: right; }
+.items td { font: 700 1.16em/1.3 var(--typed); border-bottom: 1px solid var(--rule); padding: 1.3cqw 0 1cqw; height: 6cqw; font-variant-numeric: tabular-nums; }
+.items .tot td { border-bottom: 0; border-top: 2px solid currentColor; font-size: 1.5em; padding-top: 1.6cqw; }
+.items .tot td:first-child { font: 800 0.76em var(--print); }
+.onsite { margin-top: 1.6cqw; display: grid; grid-template-columns: auto 1fr; gap: 1cqw 3cqw; align-items: center; border-top: 1px solid var(--rule); padding-top: 2cqw; }
+.days { display: flex; gap: 2.2cqw; }
+.day { display: grid; justify-items: center; gap: 0.6cqw; font-weight: 600; font-size: 0.78em; }
+.daybox { width: 5cqw; height: 5cqw; border: 1.5px solid var(--slate); position: relative; }
+.daybox svg { position: absolute; inset: -30% -40% 0 -10%; width: 150%; height: 130%; overflow: visible; }
+.daybox path { fill: none; stroke: var(--slate); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.notes { font: 400 0.98em/1.35 var(--typed); display: grid; }
+.sent { margin-top: 2cqw; border-top: 1px solid var(--rule); padding-top: 1.6cqw; min-height: 11cqw; }
+.stamp {
+  position: absolute; right: 5cqw; bottom: 4.4cqw;
+  font: 900 8.4cqw/0.9 var(--print); letter-spacing: 0.02em;
+  color: var(--slate);
+  border: 0.9cqw solid var(--slate); border-radius: 1.2cqw;
+  padding: 1.6cqw 3cqw 1.2cqw;
+  rotate: -9deg;
+  filter: url(#rough);
   text-align: center;
 }
+.stamp small { display: block; font: 700 2.5cqw/1.3 var(--typed); letter-spacing: 0; margin-top: 0.6cqw; }
+.flyer { position: absolute; inset: 0; z-index: 3; visibility: hidden; pointer-events: none; transform-origin: 0 0; }
+.flyer .sheet { height: 100%; -webkit-mask: radial-gradient(circle at 0 7px, transparent 3px, #000 3.6px) 0 0 / 100% 14px; mask: radial-gradient(circle at 0 7px, transparent 3px, #000 3.6px) 0 0 / 100% 14px; }
+.flyer .stamp { display: none; }
 
-.flow-step-label {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  margin-bottom: 6px;
-  transition: color var(--transition);
+/* Scroll choreography: only when JS is running and motion is welcome */
+.motion .job { height: 480vh; }
+.motion .stage { position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); }
+.motion .hint { display: flex; }
+.motion .copies { min-height: 11.5em; }
+.motion .copy { position: absolute; inset: 0 0 auto 0; margin: 0; opacity: 0; translate: 0 10px; filter: blur(3px); }
+.motion.live .copy { transition: opacity 260ms, translate 420ms var(--out), filter 260ms; }
+.motion .copy.active { opacity: 1; translate: 0 0; filter: none; }
+.motion .step { color: var(--slate-3); }
+.motion.live .step { transition: color 250ms; }
+.motion .step.active, .motion .step.done { color: var(--slate); }
+.motion .step .box path { stroke-dashoffset: 1; }
+.motion.live .step .box path { transition: stroke-dashoffset 380ms var(--out); }
+.motion .step.done .box path { stroke-dashoffset: 0; }
+.motion .step .ring path { stroke-dashoffset: 1; }
+.motion .step.active .ring { opacity: 1; }
+.motion .step.active .ring path { stroke-dashoffset: 0; transition: stroke-dashoffset 520ms var(--out); }
+.motion .daybox path { stroke-dashoffset: calc(1 - var(--k, 0)); }
+.motion .fade { opacity: var(--k, 0); }
+.motion .stamp { opacity: 0; }
+.motion .stamp.on { opacity: 1; animation: slam 360ms cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+.motion .sheet.thump { animation: thump 300ms linear both; }
+.motion .flyer.on { visibility: visible; transform: translate(calc(var(--fly, 0) * 78vw), calc(var(--lift, 0) * -10px + var(--fly, 0) * -34vh)) rotate(calc(var(--lift, 0) * 1.6deg + var(--fly, 0) * 15deg)); }
+.motion .flyer.on .sheet { box-shadow: 0 calc(18px + var(--lift, 0) * 26px) calc(30px + var(--lift, 0) * 30px) -22px rgba(26, 37, 64, 0.6); }
+.motion .ledger { opacity: 0; }
+.motion.live .ledger { transition: opacity 300ms; }
+.motion .ledger.on { opacity: 1; }
+@keyframes slam {
+  0% { opacity: 0; scale: 2.5; rotate: -22deg; }
+  55% { opacity: 1; scale: 0.93; rotate: -8deg; }
+  100% { opacity: 1; scale: 1; rotate: -9deg; }
 }
-
-.flow-step-pill {
-  display: inline-block;
-  padding: 5px 10px;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 600;
-  background: var(--surface-hi);
-  color: var(--text-2);
-  white-space: nowrap;
-  transition: background 0.45s ease, color 0.45s ease, transform 0.3s ease, box-shadow 0.3s ease;
+@keyframes thump {
+  0% { translate: 0 0; } 18% { translate: 2px 3px; } 40% { translate: -2px -1px; } 64% { translate: 1px 1px; } 100% { translate: 0 0; }
 }
+.wheel.roll span { animation: roll 700ms 500ms var(--out) both; }
+@keyframes roll { from { translate: 0 0; } to { translate: 0 -1em; } }
 
-.flow-step-pill.current {
-  background: var(--accent);
-  color: var(--accent-on);
-  transform: scale(1.08);
-  box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+/* Section headings */
+.h2 { font-weight: 900; font-size: clamp(2rem, 4.6vw, 3.5rem); line-height: 1; letter-spacing: -0.03em; max-width: 18ch; }
+.sub { margin-top: 16px; color: var(--slate-2); font-size: clamp(1.02rem, 1.4vw, 1.18rem); max-width: 56ch; }
+
+/* Before: the old notepad */
+.before { background: var(--paper-2); }
+.notepad {
+  margin-top: clamp(34px, 5vw, 60px);
+  background:
+    linear-gradient(90deg, transparent 0 calc(34% - 1px), rgba(212, 134, 30, 0.55) calc(34% - 1px) 34%, transparent 34%),
+    repeating-linear-gradient(180deg, #fff 0 43px, var(--rule) 43px 44px);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 var(--rule), 0 26px 40px -30px rgba(26, 37, 64, 0.5);
+  rotate: -0.7deg;
+  padding: 44px clamp(18px, 3vw, 40px) 44px;
 }
+.note { display: grid; grid-template-columns: 34% 1fr; align-items: start; }
+.note + .note { margin-top: 44px; }
+.scrawl { position: relative; justify-self: start; font: 400 clamp(1.7rem, 3.2vw, 2.5rem)/44px var(--hand); color: var(--slate-2); padding-right: 22px; }
+.strike { position: absolute; left: -4%; top: 0; width: 104%; height: 44px; overflow: visible; }
+.strike path { stroke: var(--slate); stroke-width: 2.6; }
+.note div { padding-left: clamp(16px, 2.6vw, 36px); }
+.note h3 { font-weight: 800; font-size: clamp(1.2rem, 2vw, 1.55rem); line-height: 44px; letter-spacing: -0.02em; }
+.note p { color: var(--slate-2); line-height: 44px; font-size: clamp(0.98rem, 1.3vw, 1.08rem); max-width: 58ch; }
+.motion .strike path { stroke-dashoffset: 1; transition: stroke-dashoffset 700ms var(--out); }
+.motion .seen .strike path { stroke-dashoffset: 0; }
+.motion .seen .note:nth-child(2) .strike path { transition-delay: 220ms; }
+.motion .seen .note:nth-child(3) .strike path { transition-delay: 440ms; }
 
-.flow-arrow {
-  color: var(--border);
-  font-size: 14px;
-  flex-shrink: 0;
-  transition: color var(--transition);
-}
+/* Included: an itemised list */
+table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4vw, 54px); }
+.inc th { text-align: left; font-weight: 600; font-size: 14px; color: var(--slate-2); padding: 0 0 10px; border-bottom: 2px solid var(--slate); }
+.inc th:last-child, .inc td:last-child { text-align: right; width: 7.5em; }
+.inc td { vertical-align: baseline; padding: 19px 0 17px; border-bottom: 1px solid var(--rule); }
+.inc td:first-child { font-weight: 800; font-size: clamp(1.08rem, 1.8vw, 1.36rem); letter-spacing: -0.015em; width: 36%; padding-right: 20px; }
+.inc td:nth-child(2) { color: var(--slate-2); padding-right: 20px; }
+.inc td:last-child { font: 700 16px var(--typed); white-space: nowrap; }
+.inc td:first-child span { background: linear-gradient(var(--amber-hi), var(--amber-hi)) 0 78% / 0% 42% no-repeat; transition: background-size 420ms var(--out); padding-inline: 2px; margin-inline: -2px; }
+.inc tr:hover td:first-child span { background-size: 100% 42%; }
+.tick { display: inline-block; width: 20px; height: 16px; vertical-align: -2px; margin-right: 6px; }
+.tick path { fill: none; stroke: var(--slate); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ─── SECTION SHARED ─────────────────────────────────────────────── */
-
-section { padding: 80px 48px; }
-
-.section-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.section-tag {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 12px;
-  transition: color var(--transition);
-}
-
-.section-title {
-  font-size: 40px;
-  font-weight: 700;
-  color: var(--text-1);
-  margin-bottom: 16px;
-  max-width: 640px;
-  transition: color var(--transition);
-}
-
-.section-sub {
-  font-size: 18px;
-  color: var(--text-2);
-  max-width: 560px;
-  line-height: 1.6;
-  margin-bottom: 56px;
-  transition: color var(--transition);
-}
-
-/* ─── PROBLEM SECTION ────────────────────────────────────────────── */
-
-.problem-section { background: var(--surface); transition: background var(--transition); }
-
-.problem-list {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 2px solid var(--border);
-  transition: border-color var(--transition);
-}
-
-.problem-item {
-  padding: 40px 32px 40px 0;
-  border-right: 1px solid var(--border);
-  opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 0.5s ease, transform 0.5s ease, border-color var(--transition);
-}
-.problem-item:last-child  { border-right: none; }
-.problem-item:not(:first-child) { padding-left: 32px; }
-.problem-item.visible { opacity: 1; transform: translateY(0); }
-.problem-item:nth-child(1).visible { transition-delay: 0s; }
-.problem-item:nth-child(2).visible { transition-delay: 0.15s; }
-.problem-item:nth-child(3).visible { transition-delay: 0.30s; }
-
-.problem-item-bar {
-  width: 32px;
-  height: 3px;
-  background: var(--accent);
-  border-radius: 2px;
-  margin-bottom: 20px;
-  transition: background var(--transition);
-}
-
-.problem-item h3 {
-  font-size: 19px;
-  font-weight: 700;
-  color: var(--text-1);
-  margin-bottom: 12px;
-  transition: color var(--transition);
-}
-
-.problem-item p {
-  font-size: 15px;
-  color: var(--text-2);
-  line-height: 1.65;
-  transition: color var(--transition);
-}
-
-/* ─── HOW IT WORKS ───────────────────────────────────────────────── */
-
-.pipeline-track {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
+/* Signed off: testimonials as signed slips */
+.signed { background: var(--paper-2); }
+.slips { margin-top: clamp(34px, 5vw, 60px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; align-items: start; }
+.slip {
   position: relative;
-  margin-top: 56px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 26px 26px 22px;
+  box-shadow: 0 22px 30px -26px rgba(26, 37, 64, 0.55);
+  transition: rotate 420ms var(--out), translate 420ms var(--out);
+}
+.slip:nth-child(1) { rotate: -1.6deg; translate: 8px 0; z-index: 1; }
+.slip:nth-child(2) { rotate: 1.1deg; translate: 0 26px; z-index: 2; background: var(--dup); border-color: rgba(122, 74, 16, 0.25); }
+.slip:nth-child(3) { rotate: -0.8deg; translate: -8px 6px; z-index: 1; }
+.slip:hover { rotate: 0deg; z-index: 3; }
+.stars { display: flex; gap: 3px; }
+.stars svg { width: 17px; height: 17px; fill: var(--amber); }
+.slip:nth-child(2) .stars svg { fill: var(--dup-ink); }
+.slip blockquote { margin: 14px 0 0; font-size: 1.04rem; line-height: 1.5; }
+.sigline { margin-top: 20px; border-bottom: 1.5px solid var(--slate); position: relative; height: 54px; }
+.sigline span { position: absolute; left: 6px; bottom: -6px; font: 400 2.5rem/1 var(--hand); rotate: -3deg; white-space: nowrap; }
+.slip footer { margin-top: 8px; font-size: 14px; color: var(--slate-2); }
+.slip:nth-child(2) footer { color: var(--dup-ink); }
+.slip footer b { color: var(--slate); font-weight: 800; }
+
+/* Quotation: pricing */
+.plans { margin-top: clamp(34px, 5vw, 60px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid var(--slate); border-bottom: 2px solid var(--slate); }
+.plan { padding: 30px clamp(18px, 2.6vw, 34px) 32px; display: flex; flex-direction: column; min-width: 0; }
+.plan + .plan { border-left: 1px solid var(--rule); }
+.plan h3 { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.01em; }
+.price { position: relative; margin-top: 14px; font: 700 clamp(2.3rem, 4.2vw, 3.3rem)/1 var(--typed); letter-spacing: -0.04em; align-self: flex-start; }
+.price small { font: 600 15px var(--print); letter-spacing: 0; color: var(--slate-2); }
+.circ { position: absolute; inset: -16px -22px -14px -20px; width: calc(100% + 42px); height: calc(100% + 30px); overflow: visible; pointer-events: none; }
+.circ path { stroke: var(--amber); stroke-width: 3; }
+.popular { position: absolute; left: calc(100% + 26px); top: -20px; font: 400 1.9rem/0.9 var(--hand); color: var(--dup-ink); rotate: -5deg; white-space: nowrap; }
+.plan > p { margin-top: 14px; color: var(--slate-2); font-size: 15.5px; }
+.plan ul { list-style: none; margin: 20px 0 28px; padding: 0; display: grid; gap: 9px; font-size: 15.5px; }
+.plan li { display: grid; grid-template-columns: 26px 1fr; align-items: baseline; }
+.plan .btn { margin-top: auto; }
+.motion .circ path { stroke-dashoffset: 1; transition: stroke-dashoffset 900ms var(--out) 150ms; }
+.motion .seen .circ path { stroke-dashoffset: 0; }
+
+/* Sign here */
+.sign { text-align: left; }
+.sign .h2 { max-width: 16ch; }
+.signrow { margin-top: clamp(30px, 4vw, 48px); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 28px; }
+.dotted { position: relative; border-bottom: 2px dotted var(--slate); height: 84px; }
+.dotted::before { content: "Sign here"; position: absolute; left: 0; bottom: -28px; font-size: 14px; font-weight: 600; color: var(--slate-2); }
+.sig { position: absolute; left: 3%; bottom: -8px; width: min(380px, 80%); height: 96px; overflow: visible; }
+.sig path { stroke: var(--slate); stroke-width: 2.4; }
+.motion .sig path { stroke-dashoffset: 1; transition: stroke-dashoffset 1400ms cubic-bezier(0.5, 0, 0.2, 1) 200ms; }
+.motion .seen .sig path { stroke-dashoffset: 0; }
+.sign small { display: block; margin-top: 46px; font-size: 14.5px; color: var(--slate-2); }
+
+/* Back cover */
+.cover { background: var(--slate); color: var(--paper-2); }
+.cover .inner { padding-block: clamp(44px, 6vw, 72px) 34px; display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 34px 28px; }
+.cover p { margin-top: 14px; max-width: 30ch; color: var(--rule); font-size: 15.5px; }
+.cover h4 { margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--slate-3); }
+.cover ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 15.5px; }
+.cover ul a { text-decoration: none; }
+.cover ul a:hover { text-decoration: underline; }
+.legal { grid-column: 1 / -1; border-top: 1px solid rgba(200, 210, 226, 0.25); padding-top: 22px; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; font-size: 14px; color: var(--rule); }
+.legal div { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+
+@media (max-width: 860px) {
+  body { font-size: 16px; }
+  .binding { gap: 12px; }
+  .binding nav { display: none; }
+  .binding .right { gap: 14px; }
+  .mark { font-size: 17px; gap: 8px; }
+  .btn.small { padding: 10px 12px; font-size: 13.5px; white-space: nowrap; }
+  .lh-bottom { grid-template-columns: 1fr; align-items: start; }
+  .stage { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .foil { padding: 14px 0 10px; gap: 10px; }
+  .steps { grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+  .step { grid-template-columns: 1fr; justify-items: start; gap: 4px; padding: 0; font-size: 12px; letter-spacing: -0.01em; white-space: nowrap; }
+  .step time, .ring, .hint { display: none !important; }
+  .box { width: 16px; height: 16px; border-width: 1.5px; }
+  .box svg { width: 24px; height: 24px; left: -3px; top: -7px; }
+  .motion .copies { min-height: 8.6em; }
+  .copy p { font-size: 14.5px; line-height: 1.42; margin-top: 6px; }
+  .copy h2 { font-size: 1.16rem; }
+  .ledger { display: none; }
+  .tear { border-left: 0; border-top: 2px dashed var(--rule); padding: 14px 0 16px; align-items: flex-start; }
+  .sheet-box { width: min(100%, 52svh); }
+  .note { grid-template-columns: 1fr; }
+  .note div { padding-left: 0; }
+  .notepad { background: repeating-linear-gradient(180deg, #fff 0 43px, var(--rule) 43px 44px); }
+  .inc th:nth-child(2), .inc td:nth-child(2) { display: none; }
+  .inc td:first-child { width: auto; }
+  .slips { grid-template-columns: 1fr; gap: 18px; }
+  .slip:nth-child(n) { translate: 0 0; }
+  .plans { grid-template-columns: 1fr; }
+  .plan + .plan { border-left: 0; border-top: 1px solid var(--rule); }
+  .popular { left: calc(100% + 22px); }
+  .signrow { grid-template-columns: 1fr; gap: 56px; }
+  .cover .inner { grid-template-columns: 1fr 1fr; }
+  .cover .inner > div:first-child { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .slip, .btn { transition: none; }
 }
-
-/* Connecting line through the node circles */
-.pipeline-track::before {
-  content: '';
-  position: absolute;
-  top: 19px;
-  left: calc(100% / 10);
-  right: calc(100% / 10);
-  height: 2px;
-  background: var(--border);
-  z-index: 0;
-  transition: background var(--transition);
-}
-
-.pipeline-node {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 0 8px;
-  position: relative;
-  z-index: 1;
-  cursor: default;
-}
-
-.node-circle {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--surface);
-  border: 2px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-2);
-  margin-bottom: 20px;
-  flex-shrink: 0;
-  transition: background var(--transition), border-color var(--transition), color var(--transition);
-}
-.pipeline-node:hover .node-circle {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-on);
-}
-
-.node-title {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-1);
-  margin-bottom: 8px;
-  transition: color var(--transition);
-}
-
-.node-desc {
-  font-size: 13px;
-  color: var(--text-2);
-  line-height: 1.6;
-  transition: color var(--transition);
-}
-
-/* ─── INTERACTIVE PIPELINE PANEL ─────────────────────────────────── */
-
-.pipeline-node { cursor: pointer; }
-
-.pipeline-node.active .node-circle {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-on);
-}
-
-.pipeline-node.active .node-title { color: var(--accent); }
-
-.step-panel {
-  margin-top: 32px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 36px 40px;
-  display: flex;
-  gap: 48px;
-  align-items: flex-start;
-  min-height: 196px;
-  transition: background var(--transition), border-color var(--transition);
-}
-
-.step-panel-text { flex: 1; }
-
-.step-panel-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent);
-  margin-bottom: 10px;
-  transition: color var(--transition);
-}
-
-.step-panel-title {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 21px;
-  font-weight: 700;
-  color: var(--text-1);
-  margin-bottom: 12px;
-  transition: color var(--transition);
-}
-
-.step-panel-desc {
-  font-size: 15px;
-  color: var(--text-2);
-  line-height: 1.7;
-  transition: color var(--transition);
-}
-
-.step-panel-mock {
-  width: 240px;
-  flex-shrink: 0;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 18px 20px;
-  transition: background var(--transition), border-color var(--transition);
-}
-
-.mock-job-title {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-1);
-  margin-bottom: 10px;
-  transition: color var(--transition);
-}
-
-.mock-row {
-  display: flex;
-  justify-content: space-between;
-  padding: 5px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 12px;
-  transition: border-color var(--transition);
-}
-.mock-row:last-of-type { border-bottom: none; }
-.mock-label { color: var(--text-3); transition: color var(--transition); }
-.mock-value { color: var(--text-1); font-weight: 500; transition: color var(--transition); }
-
-.mock-line {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--text-2);
-  padding: 4px 0;
-  transition: color var(--transition);
-}
-.mock-line.total {
-  border-top: 1px solid var(--border);
-  margin-top: 6px;
-  padding-top: 8px;
-  font-weight: 700;
-  color: var(--text-1);
-  transition: border-color var(--transition), color var(--transition);
-}
-.mock-send-btn {
-  margin-top: 12px;
-  background: var(--accent);
-  color: var(--accent-on);
-  border-radius: 6px;
-  padding: 7px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  display: inline-block;
-  transition: background var(--transition);
-}
-.mock-status {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--text-2);
-  margin-bottom: 10px;
-  transition: color var(--transition);
-}
-.mock-dot {
-  width: 8px; height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex-shrink: 0;
-  transition: background var(--transition);
-}
-.mock-note {
-  font-size: 12px;
-  color: var(--text-2);
-  padding: 5px 0;
-  border-bottom: 1px dashed var(--border);
-  transition: color var(--transition), border-color var(--transition);
-}
-.mock-note:last-of-type { border-bottom: none; }
-.mock-paid {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-1);
-  margin-bottom: 16px;
-  transition: color var(--transition);
-}
-.mock-paid-icon {
-  width: 22px; height: 22px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-on);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: background var(--transition);
-}
-.mock-stats { display: flex; gap: 16px; }
-.mock-stat { flex: 1; }
-.mock-stat-val {
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--text-1);
-  transition: color var(--transition);
-}
-.mock-stat-label {
-  font-size: 11px;
-  color: var(--text-3);
-  margin-top: 2px;
-  transition: color var(--transition);
-}
-
-/* ─── FEATURES ───────────────────────────────────────────────────── */
-
-.features-section { background: var(--surface); transition: background var(--transition); }
-
-.features-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-}
-
-.feature-card {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 28px;
-  transition: background var(--transition), border-color var(--transition),
-              transform 0.25s ease, box-shadow 0.25s ease;
-  cursor: default;
-}
-.feature-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--card-hover-shadow);
-  border-color: var(--accent);
-}
-
-.feature-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: var(--badge-bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 16px;
-  color: var(--accent);
-  transition: background var(--transition), color var(--transition), transform 0.3s ease;
-}
-.feature-card:hover .feature-icon {
-  transform: scale(1.12) rotate(-4deg);
-}
-
-.feature-card h3 {
-  font-size: 17px;
-  font-weight: 700;
-  color: var(--text-1);
-  margin-bottom: 8px;
-  transition: color var(--transition);
-}
-
-.feature-card p {
-  font-size: 14px;
-  color: var(--text-2);
-  line-height: 1.6;
-  transition: color var(--transition);
-}
-
-/* ─── TESTIMONIALS ───────────────────────────────────────────────── */
-
-.testimonials-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-}
-
-.testimonial-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 28px;
-  transition: background var(--transition), border-color var(--transition),
-              transform 0.25s ease, box-shadow 0.25s ease;
-  cursor: default;
-}
-.testimonial-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--card-hover-shadow);
-  border-color: var(--accent);
-}
-
-.testimonial-stars {
-  color: var(--accent);
-  font-size: 16px;
-  margin-bottom: 16px;
-  letter-spacing: 2px;
-  transition: color var(--transition);
-}
-
-.testimonial-text {
-  font-size: 15px;
-  color: var(--text-1);
-  line-height: 1.6;
-  margin-bottom: 20px;
-  font-style: italic;
-  transition: color var(--transition);
-}
-
-.testimonial-author {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.testimonial-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--surface-hi);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--accent);
-  transition: background var(--transition), color var(--transition), transform 0.25s;
-  flex-shrink: 0;
-}
-.testimonial-card:hover .testimonial-avatar { transform: scale(1.1); }
-
-.testimonial-name {
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--text-1);
-  transition: color var(--transition);
-}
-
-.testimonial-role {
-  font-size: 12px;
-  color: var(--text-3);
-  transition: color var(--transition);
-}
-
-/* ─── PRICING ────────────────────────────────────────────────────── */
-
-.pricing-section { background: var(--surface); transition: background var(--transition); }
-
-.pricing-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  max-width: 900px;
-  margin: 0 auto;
-}
-
-.pricing-card {
-  background: var(--bg);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 32px 28px;
-  position: relative;
-  transition: background var(--transition), border-color var(--transition),
-              transform 0.25s ease, box-shadow 0.25s ease;
-  cursor: pointer;
-}
-.pricing-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--card-hover-shadow);
-}
-
-.pricing-card.featured {
-  border-color: var(--accent);
-  background: var(--surface-hi);
-}
-.pricing-card.featured:hover { border-color: var(--accent-hi); }
-
-.pricing-badge {
-  position: absolute;
-  top: -13px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--accent);
-  color: var(--accent-on);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  padding: 4px 14px;
-  border-radius: 12px;
-  white-space: nowrap;
-  transition: background var(--transition), color var(--transition);
-}
-
-.pricing-tier {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  margin-bottom: 8px;
-  transition: color var(--transition);
-}
-
-.pricing-price {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 44px;
-  font-weight: 700;
-  color: var(--text-1);
-  line-height: 1;
-  margin-bottom: 4px;
-  transition: color var(--transition);
-}
-
-.pricing-price span {
-  font-size: 20px;
-  font-weight: 500;
-  color: var(--text-3);
-  transition: color var(--transition);
-}
-
-.pricing-price.free-price {
-  font-size: 36px;
-}
-
-.pricing-desc {
-  font-size: 14px;
-  color: var(--text-2);
-  margin-bottom: 24px;
-  margin-top: 4px;
-  transition: color var(--transition);
-}
-
-.pricing-features {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 28px;
-}
-
-.pricing-features li {
-  font-size: 14px;
-  color: var(--text-2);
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  transition: color var(--transition);
-}
-
-.pricing-features li::before {
-  content: '';
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--accent);
-  opacity: 0.9;
-  flex-shrink: 0;
-  margin-top: 1px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3 8l3.5 3.5L13 4.5' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-size: 12px;
-  background-repeat: no-repeat;
-  background-position: center;
-  transition: opacity var(--transition);
-}
-
-/* Free trial badge */
-.free-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: var(--badge-bg);
-  color: var(--badge-text);
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 10px;
-  margin-bottom: 8px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  transition: background var(--transition), color var(--transition);
-}
-
-/* ─── CTA BANNER ─────────────────────────────────────────────────── */
-
-.cta-section {
-  background: var(--accent);
-  transition: background var(--transition);
-}
-
-.cta-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.cta-section h2 {
-  font-size: 36px;
-  font-weight: 700;
-  color: var(--accent-on);
-  max-width: 560px;
-  line-height: 1.2;
-}
-
-.btn-cta-white {
-  background: white;
-  color: var(--text-1);
-  font-weight: 700;
-  flex-shrink: 0;
-  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
-}
-.btn-cta-white:hover {
-  background: var(--bg);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
-}
-
-/* ─── FOOTER ─────────────────────────────────────────────────────── */
-
-footer {
-  background: var(--text-1);
-  padding: 64px 48px 40px;
-  transition: background var(--transition);
-}
-
-.footer-inner { max-width: 1200px; margin: 0 auto; }
-
-.footer-grid {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
-  gap: 48px;
-  margin-bottom: 56px;
-}
-
-.footer-logo {
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700;
-  font-size: 20px;
-  color: var(--bg);
-  letter-spacing: -0.04em;
-  margin-bottom: 12px;
-  transition: color var(--transition);
-}
-
-.footer-tagline {
-  font-size: 14px;
-  color: rgba(255,255,255,0.45);
-  line-height: 1.6;
-  max-width: 240px;
-}
-
-.footer-col h4 {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.4);
-  margin-bottom: 16px;
-}
-
-.footer-links {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.footer-links a {
-  font-size: 14px;
-  color: rgba(255,255,255,0.65);
-  text-decoration: none;
-  transition: color 0.2s;
-}
-.footer-links a:hover { color: rgba(255,255,255,0.9); }
-
-.footer-bottom {
-  border-top: 1px solid rgba(255,255,255,0.08);
-  padding-top: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.footer-copy { font-size: 13px; color: rgba(255,255,255,0.35); }
-
-.footer-legal { display: flex; gap: 20px; }
-
-.footer-legal a {
-  font-size: 13px;
-  color: rgba(255,255,255,0.35);
-  text-decoration: none;
-}
-
-
-/* ─── HAMBURGER ─────────────────────────────────────────────────── */
-
-.nav-hamburger {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  color: var(--text-1);
-  border-radius: 8px;
-  padding: 0;
-  transition: background 0.2s;
-  flex-shrink: 0;
-}
-.nav-hamburger:hover { background: var(--surface); }
-
-.nav-ham-bars {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  pointer-events: none;
-}
-
-.nav-ham-bars span {
-  display: block;
-  width: 20px;
-  height: 2px;
-  background: var(--text-1);
-  border-radius: 2px;
-  transition: transform 0.28s cubic-bezier(0.4,0,0.2,1),
-              opacity   0.2s ease;
-}
-
-.nav-hamburger.is-open .nav-ham-bars span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-.nav-hamburger.is-open .nav-ham-bars span:nth-child(2) { opacity: 0; transform: scaleX(0); }
-.nav-hamburger.is-open .nav-ham-bars span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-/* Mobile nav drawer */
-.nav-mobile-menu {
-  display: none;
-  position: fixed;
-  top: 64px;
-  left: 0;
-  right: 0;
-  background: var(--nav-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border);
-  padding: 8px 20px 20px;
-  flex-direction: column;
-  gap: 0;
-  z-index: 98;
-  transition: background var(--transition), border-color var(--transition);
-  animation: slideDown 0.22s ease-out;
-}
-.nav-mobile-menu.open { display: flex; }
-
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.nav-mobile-menu > a {
-  display: block;
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--text-1);
-  text-decoration: none;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--border);
-  transition: color 0.2s, border-color var(--transition);
-}
-.nav-mobile-menu > a:hover { color: var(--accent); }
-
-.nav-mobile-cta {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-/* ─── RESPONSIVE: TABLET (≤ 900px) ──────────────────────────────── */
-
-@media (max-width: 900px) {
-  nav { padding: 0 32px; }
-
-  .hero {
-    padding: 72px 32px 60px;
-    gap: 48px;
-  }
-
-  section { padding: 64px 32px; }
-
-  .hero h1 { font-size: 44px; }
-  .section-title { font-size: 34px; }
-
-  .features-grid { grid-template-columns: repeat(2, 1fr); }
-  .testimonials-grid { grid-template-columns: repeat(2, 1fr); }
-
-  .footer-grid { grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
-
-  .step-panel { padding: 28px 32px; gap: 32px; }
-  .step-panel-mock { width: 200px; }
-}
-
-/* ─── RESPONSIVE: MOBILE (≤ 768px) ──────────────────────────────── */
-
-@media (max-width: 768px) {
-  /* Nav */
-  nav { padding: 0 20px; }
-  .nav-links { display: none !important; }
-  .nav-cta { display: none !important; }
-  .nav-hamburger { display: flex; }
-
-  /* Hero — text only on mobile, visual hidden */
-  .hero {
-    padding: 48px 20px 44px;
-    grid-template-columns: 1fr;
-    gap: 36px;
-  }
-  .hero-visual { display: none; }
-  .hero h1 { font-size: 34px; line-height: 1.12; }
-  .hero p  { font-size: 16px; max-width: 100%; }
-  .hero-cta { flex-wrap: wrap; gap: 12px; }
-  .hero-note { font-size: 12px; }
-
-  /* All sections */
-  section { padding: 52px 20px; }
-  .section-title { font-size: 26px; max-width: 100%; line-height: 1.2; }
-  .section-sub   { font-size: 15px; max-width: 100%; margin-bottom: 36px; }
-
-  /* Problem grid */
-  .problem-list {
-    grid-template-columns: 1fr;
-    border-top: none;
-  }
-  .problem-item {
-    padding: 24px 0;
-    border-right: none !important;
-    border-top: 1px solid var(--border);
-  }
-  .problem-item:not(:first-child) { padding-left: 0 !important; }
-  .problem-item:first-child { border-top: 2px solid var(--border); padding-top: 24px; }
-
-  /* Pipeline track — fit on screen, no scroll */
-  .pipeline-track-wrap {
-    overflow-x: visible;
-    margin-left: 0;
-    margin-right: 0;
-    padding: 0;
-  }
-  .pipeline-track {
-    min-width: 0;
-    margin-top: 24px;
-  }
-  .pipeline-track::before { top: 15px; }
-  .pipeline-node { padding: 0 4px; }
-  .node-circle {
-    width: 32px;
-    height: 32px;
-    font-size: 11px;
-    margin-bottom: 10px;
-  }
-  .node-title { font-size: 11px; }
-
-  /* Step panel — tall min-height keeps panel stable as steps animate, no scroll jump */
-  .step-panel {
-    flex-direction: column;
-    gap: 20px;
-    padding: 24px 20px;
-    min-height: 460px;
-  }
-  .step-panel-mock { width: 100%; }
-
-  /* Features */
-  .features-grid { grid-template-columns: 1fr; gap: 12px; }
-
-  /* Testimonials */
-  .testimonials-grid { grid-template-columns: 1fr; gap: 12px; }
-
-  /* Pricing */
-  .pricing-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-    max-width: 480px;
-  }
-  .pricing-card.featured { order: -1; } /* Pro first on mobile */
-
-  /* CTA banner */
-  .cta-inner {
-    flex-direction: column;
-    gap: 24px;
-    text-align: center;
-    align-items: center;
-  }
-  .cta-section h2 { font-size: 24px; max-width: 100%; }
-
-  /* Footer */
-  .footer-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
-    margin-bottom: 40px;
-  }
-  .footer-grid > div:first-child { grid-column: 1 / -1; }
-  footer { padding: 48px 20px 32px; }
-  .footer-bottom {
-    flex-direction: column;
-    gap: 10px;
-    text-align: center;
-  }
-
-
-}
-
-/* ─── RESPONSIVE: SMALL MOBILE (≤ 480px) ────────────────────────── */
-
-@media (max-width: 480px) {
-  .hero h1 { font-size: 28px; }
-  .section-title { font-size: 22px; }
-  .cta-section h2 { font-size: 20px; }
-
-  .btn { font-size: 14px; padding: 9px 18px; }
-
-  .footer-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-  .footer-grid > div:first-child { grid-column: 1; }
-  .footer-legal { flex-wrap: wrap; gap: 8px; justify-content: center; }
-
-  .pricing-grid { max-width: 100%; }
-
-  /* Hero CTA: stack buttons full width on very small screens */
-  .hero-cta .btn { width: 100%; justify-content: center; }
-}
-
 </style>
 </head>
-
 <body>
 
-<!-- ─── NAV ─────────────────────────────────────────────────────── -->
-<nav>
-  <a class="nav-logo" href="#">
-    <div class="nav-logo-icon">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
-        <path d="M14.5 2.5C14.5 2.5 15 5 13 7C11 9 8.5 8.5 8.5 8.5L3 14L10 21L15.5 15.5C15.5 15.5 15 13 17 11C19 9 21.5 9.5 21.5 9.5L14.5 2.5Z"/>
-      </svg>
-    </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="rough" x="-10%" y="-20%" width="120%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.035 0.9" numOctaves="2" seed="7" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="1" seed="3" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.6" result="m"/>
+    <feComposite in="d" in2="m" operator="in"/>
+  </filter>
+</svg>
+
+<header class="binding">
+  <a class="mark" href="#top" aria-label="GraftLog home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 2.5C14.5 2.5 15 5 13 7C11 9 8.5 8.5 8.5 8.5L3 14L10 21L15.5 15.5C15.5 15.5 15 13 17 11C19 9 21.5 9.5 21.5 9.5L14.5 2.5Z"/></svg>
     GraftLog
   </a>
-  <ul class="nav-links">
-    <li><a href="#">Features</a></li>
-    <li><a href="#">How it works</a></li>
-    <li><a href="#">Pricing</a></li>
-    <li><a href="#">Blog</a></li>
-  </ul>
-  <div class="nav-cta" style="display:flex;gap:12px;align-items:center">
-    <a class="btn btn-outline" href="https://app.graftlog.co.uk/sign-in">Log in</a>
-    <a class="btn btn-primary" href="https://app.graftlog.co.uk/sign-up">Start free trial</a>
+  <nav aria-label="Main">
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#">Blog</a>
+  </nav>
+  <div class="right">
+    <a class="login" href="https://app.graftlog.co.uk/sign-in">Log in</a>
+    <a class="btn small" href="https://app.graftlog.co.uk/sign-up">Start free trial</a>
   </div>
-  <button class="nav-hamburger" id="navHamburger" aria-label="Open menu" aria-expanded="false">
-    <div class="nav-ham-bars">
-      <span></span>
-      <span></span>
-      <span></span>
+</header>
+
+<main class="pad" id="top">
+
+  <section class="letterhead wrap">
+    <div class="inner">
+      <div class="lh-top">
+        <span>Built for tradespeople</span>
+        <span class="serial"><small>Job no.</small><span aria-label="0042">004<span class="wheel" aria-hidden="true"><span>1</span><span>2</span></span></span></span>
+      </div>
+      <h1>Every job. Tracked from first call to final payment.</h1>
+      <div class="lh-bottom">
+        <p class="lede">GraftLog manages your full job pipeline: enquiries, quotes, scheduling, invoicing, and payments. Spend less time on admin and more time on the tools.</p>
+        <div class="cta-row">
+          <a class="btn" href="https://app.graftlog.co.uk/sign-up">Get started free</a>
+          <a class="btn plain" href="#how">See a job go through</a>
+          <p>Free for 14 days. No card required. Cancel anytime.</p>
+          <p>Already using GraftLog? <a href="https://app.graftlog.co.uk/sign-in">Log in</a></p>
+        </div>
+      </div>
     </div>
-  </button>
-</nav>
+  </section>
 
-<!-- Mobile nav drawer -->
-<div class="nav-mobile-menu" id="navMobileMenu" role="navigation" aria-label="Mobile navigation">
-  <a href="#">Features</a>
-  <a href="#">How it works</a>
-  <a href="#">Pricing</a>
-  <a href="#">Blog</a>
-  <div class="nav-mobile-cta">
-    <a class="btn btn-outline" href="https://app.graftlog.co.uk/sign-in" style="justify-content:center">Log in</a>
-    <a class="btn btn-primary" href="https://app.graftlog.co.uk/sign-up" style="justify-content:center">Start free trial</a>
-  </div>
-</div>
+  <section class="job wrap" id="how" aria-label="How it works: one job from enquiry to paid">
+    <div class="stage inner">
 
-<!-- ─── HERO ─────────────────────────────────────────────────────── -->
-<section style="padding:0">
-  <div class="hero">
+      <div class="foil">
+        <ol class="steps">
+          <li class="step"><span class="box"><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M6 18 L13 25 L28 5"/></svg></span><span class="nm">Enquiry</span><time>Mon 08:12</time><svg class="ring" viewBox="0 0 160 44" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M12 24 C10 8, 60 2, 100 4 C140 6, 158 14, 154 26 C150 40, 90 43, 50 40 C20 38, 4 32, 10 18"/></svg></li>
+          <li class="step"><span class="box"><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M6 18 L13 25 L28 5"/></svg></span><span class="nm">Quote</span><time>Mon 08:40</time><svg class="ring" viewBox="0 0 160 44" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M12 24 C10 8, 60 2, 100 4 C140 6, 158 14, 154 26 C150 40, 90 43, 50 40 C20 38, 4 32, 10 18"/></svg></li>
+          <li class="step"><span class="box"><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M6 18 L13 25 L28 5"/></svg></span><span class="nm">In progress</span><time>Tue to Fri</time><svg class="ring" viewBox="0 0 160 44" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M12 24 C10 8, 60 2, 100 4 C140 6, 158 14, 154 26 C150 40, 90 43, 50 40 C20 38, 4 32, 10 18"/></svg></li>
+          <li class="step"><span class="box"><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M6 18 L13 25 L28 5"/></svg></span><span class="nm">Invoice</span><time>Fri 16:42</time><svg class="ring" viewBox="0 0 160 44" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M12 24 C10 8, 60 2, 100 4 C140 6, 158 14, 154 26 C150 40, 90 43, 50 40 C20 38, 4 32, 10 18"/></svg></li>
+          <li class="step"><span class="box"><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" d="M6 18 L13 25 L28 5"/></svg></span><span class="nm">Paid</span><time>Mon 09:05</time><svg class="ring" viewBox="0 0 160 44" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M12 24 C10 8, 60 2, 100 4 C140 6, 158 14, 154 26 C150 40, 90 43, 50 40 C20 38, 4 32, 10 18"/></svg></li>
+        </ol>
+
+        <div class="copies">
+          <div class="copy"><h2>Log a new lead in seconds</h2><p>A customer calls about a job. Before you get back in the van, you've logged their name, number, and what they need. No more leads going cold.</p></div>
+          <div class="copy"><h2>Send a professional quote in one tap</h2><p>Build a branded quote with line items and your logo. Send it as a PDF directly from your phone. Customer sees it before a competitor even calls back.</p></div>
+          <div class="copy"><h2>Track the job while you work</h2><p>Activate the job when work starts. Log notes and photos on-site. Your whole team sees where every job is at.</p></div>
+          <div class="copy"><h2>Convert quote to invoice automatically</h2><p>Job done. One tap converts the accepted quote into a branded invoice. Send it while you're still on-site. Customers can pay by card instantly from the PDF.</p></div>
+          <div class="copy"><h2>Watch your cash flow update in real time</h2><p>Payment lands. GraftLog marks the job paid and updates your dashboard. No chasing, no spreadsheets, no midnight admin.</p></div>
+        </div>
+
+        <div class="ledger" aria-label="Dashboard after payment">
+          <div><b>£8,240</b><span>This month</span></div>
+          <div><b>£0</b><span>Outstanding</span></div>
+        </div>
+
+        <p class="hint"><svg viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1v15M2 11l5 5 5-5"/></svg>Scroll to move the job on</p>
+      </div>
+
+      <div class="tear">
+        <div class="sheet-box">
+          <div class="sheet" id="sheet">
+            <div class="sh-head">
+              <div class="doc"><span>Job sheet</span><span aria-hidden="true">Invoice</span></div>
+              <div class="no">No. 0042</div>
+            </div>
+            <div class="fields">
+              <div class="f"><span class="lbl">Customer</span><span class="val"><span class="ty" data-a="0.02" data-b="0.07">Dave Thornton</span></span></div>
+              <div class="f"><span class="lbl">Phone</span><span class="val"><span class="ty" data-a="0.07" data-b="0.12">07712 345 678</span></span></div>
+              <div class="f"><span class="lbl">Job</span><span class="val"><span class="ty" data-a="0.12" data-b="0.16">Kitchen install</span></span></div>
+              <div class="f"><span class="lbl">Logged</span><span class="val"><span class="ty" data-a="0.16" data-b="0.19">Mon 08:12</span></span></div>
+            </div>
+            <table class="items">
+              <thead><tr><th scope="col">Description</th><th scope="col">Amount</th></tr></thead>
+              <tbody>
+                <tr><td><span class="ty" data-a="0.22" data-b="0.27">Labour (4 days)</span></td><td><span class="ty" data-a="0.27" data-b="0.29">£1,200</span></td></tr>
+                <tr><td><span class="ty" data-a="0.30" data-b="0.34">Materials</span></td><td><span class="ty" data-a="0.34" data-b="0.36">£840</span></td></tr>
+                <tr class="tot"><td>Total</td><td><span id="total" data-a="0.27" data-b="0.38">£2,040</span></td></tr>
+              </tbody>
+            </table>
+            <div class="onsite">
+              <div class="days" aria-label="Days on site: Tuesday to Friday, all complete">
+                <div class="day"><span class="daybox"><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" data-a="0.43" data-b="0.46" d="M6 18 L13 25 L28 5"/></svg></span>Tue</div>
+                <div class="day"><span class="daybox"><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" data-a="0.47" data-b="0.50" d="M6 18 L13 25 L28 5"/></svg></span>Wed</div>
+                <div class="day"><span class="daybox"><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" data-a="0.51" data-b="0.54" d="M6 18 L13 25 L28 5"/></svg></span>Thu</div>
+                <div class="day"><span class="daybox"><svg viewBox="0 0 32 32" aria-hidden="true"><path pathLength="1" data-a="0.55" data-b="0.58" d="M6 18 L13 25 L28 5"/></svg></span>Fri</div>
+              </div>
+              <div class="notes">
+                <span class="ty" data-a="0.44" data-b="0.50">Plumber confirmed for Thu</span>
+                <span class="ty" data-a="0.51" data-b="0.57">Photo added: underfloor prep</span>
+              </div>
+            </div>
+            <div class="sent">
+              <span class="lbl">Invoice sent</span>
+              <span class="val"><span class="ty" data-a="0.74" data-b="0.80">Fri 16:42, pay-by-card link</span></span>
+            </div>
+            <div class="stamp" id="stamp">PAID<small>£2,040 Mon 09:05</small></div>
+          </div>
+          <div class="flyer" id="flyer" aria-hidden="true"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="perf" aria-hidden="true"></div>
+
+  <section class="before sheet-pad wrap" id="before">
+    <div class="inner">
+      <h2 class="h2">Running a trade is hard enough. Admin shouldn't make it harder.</h2>
+      <p class="sub">Most tradespeople lose hundreds of pounds a month to forgotten invoices, late payments, and jobs falling through the cracks.</p>
+      <div class="notepad" data-seen>
+        <div class="note">
+          <span class="scrawl">ring Dave back!!<svg class="strike" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 25 C40 19, 70 29, 110 22 S170 20, 198 24"/></svg></span>
+          <div><h3>Quotes never followed up</h3><p>You're on-site all day. By the time you're back home, three leads have gone cold, and one of them was £4,000 of work.</p></div>
+        </div>
+        <div class="note">
+          <span class="scrawl">invoices tonight<svg class="strike" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 23 C50 28, 90 18, 130 25 S180 26, 198 21"/></svg></span>
+          <div><h3>Invoicing at midnight</h3><p>You finish a job, then spend your evening writing up invoices, chasing payments, and trying to remember what you actually charged.</p></div>
+        </div>
+        <div class="note">
+          <span class="scrawl">who owes me??<svg class="strike" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 24 C30 20, 80 27, 120 21 S175 27, 198 23"/></svg></span>
+          <div><h3>Cash flow gaps you can't see</h3><p>You don't know which customers owe you money until you check your bank. By then, a 30-day invoice is 60 days overdue.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="perf" aria-hidden="true"></div>
+
+  <section class="sheet-pad wrap" id="features">
+    <div class="inner">
+      <h2 class="h2">Everything a tradesperson actually needs.</h2>
+      <p class="sub">No unnecessary complexity. Just the tools that save you time and get you paid faster.</p>
+      <table class="inc">
+        <thead><tr><th scope="col">Item</th><th scope="col">What you get</th><th scope="col">In your trial</th></tr></thead>
+        <tbody>
+          <tr><td><span>On-site ready</span></td><td>Designed for phones and tablets. Log jobs, add photos, and send invoices without going back to the office.</td><td><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Included</td></tr>
+          <tr><td><span>Professional quotes and invoices</span></td><td>Branded PDF invoices with your logo. Customers can pay by card directly from the document.</td><td><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Included</td></tr>
+          <tr><td><span>Automatic payment reminders</span></td><td>GraftLog chases overdue invoices so you don't have to. Set it once and forget it.</td><td><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Included</td></tr>
+          <tr><td><span>Revenue dashboard</span></td><td>See this month's earnings, outstanding invoices, and upcoming jobs at a glance.</td><td><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Included</td></tr>
+          <tr><td><span>Job scheduling</span></td><td>Calendar view of your upcoming jobs. Share your schedule with a laborer or second team member.</td><td><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Included</td></tr>
+          <tr><td><span>Xero and QuickBooks sync</span></td><td>Your invoices and payments sync automatically to Xero and QuickBooks. Hand your accountant clean books, no data entry needed.</td><td><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Included</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="perf" aria-hidden="true"></div>
+
+  <section class="signed sheet-pad wrap" id="proof">
+    <div class="inner">
+      <h2 class="h2">Tradespeople love it. Accountants thank them.</h2>
+      <p class="sub">Used by electricians, roofers, decorators, landscapers, and kitchen fitters across the UK.</p>
+      <div class="slips">
+        <figure class="slip" style="margin:0">
+          <div class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z"/></svg></div>
+          <blockquote>"I used to do everything on WhatsApp and a notepad. GraftLog got me £3,200 that was just sitting there in unpaid invoices I'd forgotten about."</blockquote>
+          <div class="sigline" aria-hidden="true"><span>P Hargreaves</span></div>
+          <footer><b>Pete Hargreaves</b>, electrician, Sheffield</footer>
+        </figure>
+        <figure class="slip" style="margin:0">
+          <div class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z"/></svg></div>
+          <blockquote>"The quote-to-invoice feature alone saves me an hour every week. My accountant loves it. My wife loves that I'm not doing invoices at 11pm anymore."</blockquote>
+          <div class="sigline" aria-hidden="true"><span>Mark O'Brien</span></div>
+          <footer><b>Mark O'Brien</b>, roofer, Manchester</footer>
+        </figure>
+        <figure class="slip" style="margin:0">
+          <div class="stars" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z"/></svg><svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.8z"/></svg></div>
+          <blockquote>"I went from chasing payments by text to getting paid the same week every single job. The reminder system works better than I ever could on my own."</blockquote>
+          <div class="sigline" aria-hidden="true"><span>S. Nolan</span></div>
+          <footer><b>Sarah Nolan</b>, decorator, Bristol</footer>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <div class="perf" aria-hidden="true"></div>
+
+  <section class="sheet-pad wrap" id="pricing">
+    <div class="inner">
+      <h2 class="h2">Simple pricing. No surprises.</h2>
+      <p class="sub">Start free. Upgrade when you're ready. No card required to begin.</p>
+      <div class="plans" data-seen>
+        <div class="plan">
+          <h3>Free trial</h3>
+          <div class="price">£0 <small>for 14 days, no card</small></div>
+          <p>Try every feature, no commitment</p>
+          <ul>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Full pipeline access</li>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Unlimited jobs during trial</li>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Quotes and invoices</li>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>PDF export</li>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Payment reminders</li>
+          </ul>
+          <a class="btn plain" href="https://app.graftlog.co.uk/sign-up">Start for free</a>
+        </div>
+        <div class="plan">
+          <h3>Pro</h3>
+          <div class="price">£29<small>/mo</small>
+            <svg class="circ" viewBox="0 0 200 90" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M18 50 C14 18, 70 6, 120 8 C170 10, 196 28, 190 52 C184 78, 110 86, 60 80 C24 76, 6 62, 16 36"/></svg>
+            <span class="popular">most popular</span>
+          </div>
+          <p>For growing trades businesses</p>
+          <ul>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Unlimited jobs</li>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Customer portal</li>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Revenue dashboard</li>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Team scheduling (2 users)</li>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Xero / QuickBooks sync</li>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Priority support</li>
+          </ul>
+          <a class="btn" href="https://app.graftlog.co.uk/sign-up">Start free trial</a>
+        </div>
+        <div class="plan">
+          <h3>Business</h3>
+          <div class="price">£49<small>/mo</small></div>
+          <p>For multi-team trade firms</p>
+          <ul>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Everything in Pro</li>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Up to 6 team members</li>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>More users on request</li>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Custom invoice branding</li>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>API access</li>
+            <li><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Dedicated account manager</li>
+          </ul>
+          <a class="btn plain" href="https://app.graftlog.co.uk/sign-up">Start free trial</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="perf" aria-hidden="true"></div>
+
+  <section class="sign sheet-pad wrap">
+    <div class="inner" data-seen>
+      <h2 class="h2">Stop working evenings on admin. Start your free trial today.</h2>
+      <div class="signrow">
+        <div class="dotted" aria-hidden="true">
+          <svg class="sig" viewBox="0 0 380 96" preserveAspectRatio="xMinYMax meet"><path pathLength="1" d="M8 70 C20 30, 34 14, 40 34 C46 58, 30 82, 44 66 C58 48, 62 40, 70 54 C76 66, 84 60, 92 48 C98 40, 104 52, 108 60 C116 72, 126 40, 134 44 C142 48, 140 66, 150 58 C162 48, 168 20, 176 10 C172 40, 170 62, 182 62 C196 62, 206 44, 214 46 C222 48, 216 64, 228 60 C244 54, 250 44, 262 50 C276 58, 300 54, 372 40"/></svg>
+        </div>
+        <a class="btn" href="https://app.graftlog.co.uk/sign-up">Get GraftLog free</a>
+      </div>
+      <small>Free for 14 days. No card required. Cancel anytime. Already using GraftLog? <a href="https://app.graftlog.co.uk/sign-in">Log in</a></small>
+    </div>
+  </section>
+
+</main>
+
+<footer class="cover wrap">
+  <div class="inner">
     <div>
-      <div class="hero-tag">
-        <span class="hero-tag-dot"></span>
-        Built for tradespeople
-      </div>
-      <h1>Every Job. Tracked from <em>First Call</em> to Final Payment.</h1>
-      <p>GraftLog manages your full job pipeline — enquiries, quotes, scheduling, invoicing, and payments — so you can spend less time on admin and more time on the tools.</p>
-      <div class="hero-cta">
-        <a class="btn btn-primary" href="https://app.graftlog.co.uk/sign-up" style="font-size:16px;padding:13px 28px;">
-          Get started free
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"/></svg>
-        </a>
-        <a class="btn btn-outline" href="https://app.graftlog.co.uk/sign-up">Watch demo</a>
-      </div>
-      <p class="hero-note" style="margin-top:16px;">Free for 14 days. No card required. Cancel anytime.</p>
+      <a class="mark" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 2.5C14.5 2.5 15 5 13 7C11 9 8.5 8.5 8.5 8.5L3 14L10 21L15.5 15.5C15.5 15.5 15 13 17 11C19 9 21.5 9.5 21.5 9.5L14.5 2.5Z"/></svg>GraftLog</a>
+      <p>Job management software built specifically for UK tradespeople.</p>
     </div>
-    <div class="hero-visual">
-      <!-- Animation 1: phase bar — JS cycles .current through pills -->
-      <div class="pipeline-flow" id="pipelineFlow">
-        <div class="flow-step">
-          <div class="flow-step-label">Stage</div>
-          <div class="flow-step-pill current" id="pill-0">Enquiry</div>
-        </div>
-        <span class="flow-arrow">›</span>
-        <div class="flow-step">
-          <div class="flow-step-label">Stage</div>
-          <div class="flow-step-pill" id="pill-1">Quote</div>
-        </div>
-        <span class="flow-arrow">›</span>
-        <div class="flow-step">
-          <div class="flow-step-label">Stage</div>
-          <div class="flow-step-pill" id="pill-2">In Progress</div>
-        </div>
-        <span class="flow-arrow">›</span>
-        <div class="flow-step">
-          <div class="flow-step-label">Stage</div>
-          <div class="flow-step-pill" id="pill-3">Invoice</div>
-        </div>
-        <span class="flow-arrow">›</span>
-        <div class="flow-step">
-          <div class="flow-step-label">Stage</div>
-          <div class="flow-step-pill" id="pill-4">Paid</div>
-        </div>
-      </div>
-
-      <!-- Animation 2: job list — jobs enter/leave, count updates -->
-      <div class="pipeline-card">
-        <div class="pipeline-card-header">
-          <span class="pipeline-stage" id="cardStageName">In Progress</span>
-          <span class="stage-badge active" id="jobCountBadge">3 jobs</span>
-        </div>
-        <div class="pipeline-jobs" id="jobList">
-          <div class="job-row" data-job="0">
-            <div>
-              <div class="job-name">Kitchen rewire — Mr. Collins</div>
-              <div class="job-meta">Day 3 of 4 · Ashton Lane</div>
-            </div>
-            <div class="job-amount">£2,400</div>
-          </div>
-          <div class="job-row" data-job="1">
-            <div>
-              <div class="job-name">New boiler install — Mrs. Patel</div>
-              <div class="job-meta">Started today · Maple Rd</div>
-            </div>
-            <div class="job-amount">£1,800</div>
-          </div>
-          <div class="job-row" data-job="2">
-            <div>
-              <div class="job-name">Flat roof repair — T. Hargreaves</div>
-              <div class="job-meta">Tomorrow · 3 Oak Close</div>
-            </div>
-            <div class="job-amount">£950</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="pipeline-card">
-        <div class="pipeline-card-header">
-          <span class="pipeline-stage">Ready to Invoice</span>
-          <span class="stage-badge pending">1 invoice</span>
-        </div>
-        <div class="pipeline-jobs">
-          <div class="job-row">
-            <div>
-              <div class="job-name">Bathroom tiling — S. O'Brien</div>
-              <div class="job-meta">Completed yesterday</div>
-            </div>
-            <div class="job-amount">£1,200</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ─── PROBLEM ───────────────────────────────────────────────────── -->
-<section class="problem-section">
-  <div class="section-inner">
-    <div class="section-tag">The problem</div>
-    <h2 class="section-title">Running a trade is hard enough. Admin shouldn't make it harder.</h2>
-    <p class="section-sub">Most tradespeople lose hundreds of pounds a month to forgotten invoices, late payments, and jobs falling through the cracks.</p>
-    <div class="problem-list">
-      <div class="problem-item">
-        <div class="problem-item-bar"></div>
-        <h3>Quotes never followed up</h3>
-        <p>You're on-site all day. By the time you're back home, three leads have gone cold — and one of them was £4,000 of work.</p>
-      </div>
-      <div class="problem-item">
-        <div class="problem-item-bar"></div>
-        <h3>Invoicing at midnight</h3>
-        <p>You finish a job, then spend your evening writing up invoices, chasing payments, and trying to remember what you actually charged.</p>
-      </div>
-      <div class="problem-item">
-        <div class="problem-item-bar"></div>
-        <h3>Cash flow gaps you can't see</h3>
-        <p>You don't know which customers owe you money until you check your bank. By then, a 30-day invoice is 60 days overdue.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ─── HOW IT WORKS ─────────────────────────────────────────────── -->
-<section>
-  <div class="section-inner">
-    <div class="section-tag">How it works</div>
-    <h2 class="section-title">Five stages. One dashboard. Zero spreadsheets.</h2>
-    <p class="section-sub">Every job moves through GraftLog's pipeline from first contact to final payment.</p>
-    <div class="pipeline-track-wrap">
-    <div class="pipeline-track">
-      <div class="pipeline-node" data-step="0">
-        <div class="node-circle">01</div>
-        <div class="node-title">Enquiry</div>
-      </div>
-      <div class="pipeline-node" data-step="1">
-        <div class="node-circle">02</div>
-        <div class="node-title">Quote</div>
-      </div>
-      <div class="pipeline-node" data-step="2">
-        <div class="node-circle">03</div>
-        <div class="node-title">In Progress</div>
-      </div>
-      <div class="pipeline-node" data-step="3">
-        <div class="node-circle">04</div>
-        <div class="node-title">Invoice</div>
-      </div>
-      <div class="pipeline-node" data-step="4">
-        <div class="node-circle">05</div>
-        <div class="node-title">Paid</div>
-      </div>
-    </div>
-    </div><!-- /.pipeline-track-wrap -->
-    <div id="stepPanel" class="step-panel"></div>
-  </div>
-</section>
-
-<!-- ─── FEATURES ─────────────────────────────────────────────────── -->
-<section class="features-section">
-  <div class="section-inner">
-    <div class="section-tag">Features</div>
-    <h2 class="section-title">Everything a tradesperson actually needs.</h2>
-    <p class="section-sub">No unnecessary complexity. Just the tools that save you time and get you paid faster.</p>
-    <div class="features-grid">
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
-        </div>
-        <h3>On-site ready</h3>
-        <p>Designed for phones and tablets. Log jobs, add photos, and send invoices without going back to the office.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-        </div>
-        <h3>Professional quotes & invoices</h3>
-        <p>Branded PDF invoices with your logo. Customers can pay by card directly from the document.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        </div>
-        <h3>Automatic payment reminders</h3>
-        <p>GraftLog chases overdue invoices so you don't have to. Set it once and forget it.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-        </div>
-        <h3>Revenue dashboard</h3>
-        <p>See this month's earnings, outstanding invoices, and upcoming jobs at a glance.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        </div>
-        <h3>Job scheduling</h3>
-        <p>Calendar view of your upcoming jobs. Share your schedule with a laborer or second team member.</p>
-      </div>
-      <div class="feature-card">
-        <div class="feature-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-        </div>
-        <h3>Xero &amp; QuickBooks sync</h3>
-        <p>Your invoices and payments sync automatically to Xero and QuickBooks. Hand your accountant clean books — no data entry needed.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ─── TESTIMONIALS ─────────────────────────────────────────────── -->
-<section>
-  <div class="section-inner">
-    <div class="section-tag">Testimonials</div>
-    <h2 class="section-title">Tradespeople love it. Accountants thank them.</h2>
-    <p class="section-sub">Used by electricians, roofers, decorators, landscapers, and kitchen fitters across the UK.</p>
-    <div class="testimonials-grid">
-      <div class="testimonial-card">
-        <div class="testimonial-stars">★★★★★</div>
-        <p class="testimonial-text">"I used to do everything on WhatsApp and a notepad. GraftLog got me £3,200 that was just sitting there in unpaid invoices I'd forgotten about."</p>
-        <div class="testimonial-author">
-          <div class="testimonial-avatar">PH</div>
-          <div>
-            <div class="testimonial-name">Pete Hargreaves</div>
-            <div class="testimonial-role">Electrician · Sheffield</div>
-          </div>
-        </div>
-      </div>
-      <div class="testimonial-card">
-        <div class="testimonial-stars">★★★★★</div>
-        <p class="testimonial-text">"The quote-to-invoice feature alone saves me an hour every week. My accountant loves it. My wife loves that I'm not doing invoices at 11pm anymore."</p>
-        <div class="testimonial-author">
-          <div class="testimonial-avatar">MO</div>
-          <div>
-            <div class="testimonial-name">Mark O'Brien</div>
-            <div class="testimonial-role">Roofer · Manchester</div>
-          </div>
-        </div>
-      </div>
-      <div class="testimonial-card">
-        <div class="testimonial-stars">★★★★★</div>
-        <p class="testimonial-text">"I went from chasing payments by text to getting paid the same week every single job. The reminder system works better than I ever could on my own."</p>
-        <div class="testimonial-author">
-          <div class="testimonial-avatar">SN</div>
-          <div>
-            <div class="testimonial-name">Sarah Nolan</div>
-            <div class="testimonial-role">Decorator · Bristol</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ─── PRICING ───────────────────────────────────────────────────── -->
-<section class="pricing-section">
-  <div class="section-inner">
-    <div class="section-tag" style="text-align:center">Pricing</div>
-    <h2 class="section-title" style="text-align:center;max-width:100%">Simple pricing. No surprises.</h2>
-    <p class="section-sub" style="text-align:center;max-width:100%;margin-bottom:48px">Start free. Upgrade when you're ready. No card required to begin.</p>
-    <div class="pricing-grid">
-
-      <!-- Free Trial -->
-      <div class="pricing-card" onclick="window.location.href='https://app.graftlog.co.uk/sign-up'" role="link" tabindex="0">
-        <div class="free-badge">14-day trial</div>
-        <div class="pricing-tier">Free Trial</div>
-        <div class="pricing-price free-price">Free<span style="font-size:16px"> · no card</span></div>
-        <div class="pricing-desc">Try every feature, no commitment</div>
-        <ul class="pricing-features">
-          <li>Full pipeline access</li>
-          <li>Unlimited jobs during trial</li>
-          <li>Quotes & invoices</li>
-          <li>PDF export</li>
-          <li>Payment reminders</li>
-        </ul>
-        <a class="btn btn-outline" href="https://app.graftlog.co.uk/sign-up" style="width:100%;justify-content:center">Start for free</a>
-      </div>
-
-      <!-- Pro — featured -->
-      <div class="pricing-card featured" onclick="window.location.href='https://app.graftlog.co.uk/sign-up'" role="link" tabindex="0">
-        <div class="pricing-badge">Most Popular</div>
-        <div class="pricing-tier">Pro</div>
-        <div class="pricing-price">£29<span>/mo</span></div>
-        <div class="pricing-desc">For growing trades businesses</div>
-        <ul class="pricing-features">
-          <li>Unlimited jobs</li>
-          <li>Customer portal</li>
-          <li>Revenue dashboard</li>
-          <li>Team scheduling (2 users)</li>
-          <li>Xero / QuickBooks sync</li>
-          <li>Priority support</li>
-        </ul>
-        <a class="btn btn-primary" href="https://app.graftlog.co.uk/sign-up" style="width:100%;justify-content:center">Start free trial</a>
-      </div>
-
-      <!-- Business -->
-      <div class="pricing-card" onclick="window.location.href='https://app.graftlog.co.uk/sign-up'" role="link" tabindex="0">
-        <div class="pricing-tier">Business</div>
-        <div class="pricing-price">£49<span>/mo</span></div>
-        <div class="pricing-desc">For multi-team trade firms</div>
-        <ul class="pricing-features">
-          <li>Everything in Pro</li>
-          <li>Up to 6 team members</li>
-          <li>More users on request</li>
-          <li>Custom invoice branding</li>
-          <li>API access</li>
-          <li>Dedicated account manager</li>
-        </ul>
-        <a class="btn btn-outline" href="https://app.graftlog.co.uk/sign-up" style="width:100%;justify-content:center">Start free trial</a>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- ─── CTA BANNER ────────────────────────────────────────────────── -->
-<section class="cta-section">
-  <div class="cta-inner">
-    <h2>Stop working evenings on admin. Start your free trial today.</h2>
-    <a class="btn btn-cta-white" href="https://app.graftlog.co.uk/sign-up" style="font-size:16px;padding:14px 32px;">
-      Get GraftLog free
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"/></svg>
-    </a>
-  </div>
-</section>
-
-<!-- ─── FOOTER ────────────────────────────────────────────────────── -->
-<footer>
-  <div class="footer-inner">
-    <div class="footer-grid">
-      <div>
-        <div class="footer-logo">GraftLog</div>
-        <p class="footer-tagline">Job management software built specifically for UK tradespeople.</p>
-      </div>
-      <div class="footer-col">
-        <h4>Product</h4>
-        <ul class="footer-links">
-          <li><a href="#">Features</a></li>
-          <li><a href="#">Pricing</a></li>
-          <li><a href="#">Integrations</a></li>
-          <li><a href="#">Changelog</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Company</h4>
-        <ul class="footer-links">
-          <li><a href="#">About</a></li>
-          <li><a href="#">Blog</a></li>
-          <li><a href="#">Careers</a></li>
-          <li><a href="#">Contact</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4>Support</h4>
-        <ul class="footer-links">
-          <li><a href="#">Help centre</a></li>
-          <li><a href="#">Status</a></li>
-          <li><a href="#">Privacy</a></li>
-          <li><a href="#">Terms</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p class="footer-copy">© 2026 GraftLog Ltd. All rights reserved.</p>
-      <div class="footer-legal">
-        <a href="https://app.graftlog.co.uk/privacy">Privacy Policy</a>
-        <a href="https://app.graftlog.co.uk/terms">Terms of Service</a>
-        <a href="https://app.graftlog.co.uk/cookies">Cookie Policy</a>
-      </div>
+    <div><h4>Product</h4><ul><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#">Integrations</a></li><li><a href="#">Changelog</a></li><li><a href="https://app.graftlog.co.uk/sign-in">Log in</a></li></ul></div>
+    <div><h4>Company</h4><ul><li><a href="#">About</a></li><li><a href="#">Blog</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact</a></li></ul></div>
+    <div><h4>Support</h4><ul><li><a href="#">Help centre</a></li><li><a href="#">Status</a></li><li><a href="https://app.graftlog.co.uk/privacy">Privacy</a></li><li><a href="https://app.graftlog.co.uk/terms">Terms</a></li></ul></div>
+    <div class="legal">
+      <span>© 2026 GraftLog Ltd. All rights reserved.</span>
+      <div><a href="https://app.graftlog.co.uk/privacy">Privacy Policy</a><a href="https://app.graftlog.co.uk/terms">Terms of Service</a><a href="https://app.graftlog.co.uk/cookies">Cookie Policy</a></div>
     </div>
   </div>
 </footer>
 
 <script>
-/* ─── ANIMATION 1: PIPELINE PHASE CYCLING (8s loop) ───────────────── */
-const pills = [0,1,2,3,4].map(i => document.getElementById('pill-' + i));
-let activePhase = 0;
-const phaseInterval = 8000 / 5; // 1600ms per phase
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) return; // the static page is already complete: filled sheet, paid stamp, all five steps listed
+  const root = document.documentElement;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const job = document.querySelector('.job');
+  const stage = job.querySelector('.stage');
+  const sheet = document.getElementById('sheet');
+  const flyer = document.getElementById('flyer');
+  const stamp = document.getElementById('stamp');
+  const total = document.getElementById('total');
+  const ledger = job.querySelector('.ledger');
+  const steps = [...job.querySelectorAll('.step')];
+  const copies = [...job.querySelectorAll('.copy')];
+  const STARTS = [0, 0.2, 0.41, 0.6, 0.84];
 
-function advancePhase() {
-  pills[activePhase].classList.remove('current');
-  activePhase = (activePhase + 1) % 5;
-  pills[activePhase].classList.add('current');
-}
-
-setInterval(advancePhase, phaseInterval);
-
-/* ─── ANIMATION 2: JOB LIST CHURN ─────────────────────────────────── */
-const jobPool = [
-  { name: 'Kitchen rewire — Mr. Collins',    meta: 'Day 3 of 4 · Ashton Lane',  amount: '£2,400' },
-  { name: 'New boiler install — Mrs. Patel', meta: 'Started today · Maple Rd',  amount: '£1,800' },
-  { name: 'Flat roof repair — T. Hargreaves',meta: 'Tomorrow · 3 Oak Close',    amount: '£950'   },
-  { name: 'Garden landscaping — J. Booth',   meta: 'Day 1 · Birchwood Ave',     amount: '£3,100' },
-  { name: 'Bathroom renovation — K. Lee',    meta: 'Day 2 of 5 · Manor Close',  amount: '£5,200' },
-  { name: 'Driveway paving — R. Fletcher',   meta: 'Starts 9am · The Crescent', amount: '£1,650' },
-  { name: 'Loft conversion — M. Singh',      meta: 'Week 2 · Harrow Road',      amount: '£8,400' },
-  { name: 'Fascia & guttering — C. Woods',   meta: 'Half day · Station Rd',     amount: '£680'   },
-];
-
-const jobList = document.getElementById('jobList');
-const badge   = document.getElementById('jobCountBadge');
-
-// Track which pool index comes next
-let poolIndex = 3; // first 3 already shown (indices 0,1,2)
-let shownCount = 3;
-
-function createJobRow(job) {
-  const row = document.createElement('div');
-  row.className = 'job-row entering';
-  row.innerHTML = `
-    <div>
-      <div class="job-name">${job.name}</div>
-      <div class="job-meta">${job.meta}</div>
-    </div>
-    <div class="job-amount">${job.amount}</div>`;
-  row.addEventListener('animationend', () => row.classList.remove('entering'));
-  return row;
-}
-
-function updateBadge(count) {
-  badge.textContent = count + ' job' + (count !== 1 ? 's' : '');
-  badge.classList.remove('badge-pop');
-  void badge.offsetWidth; // reflow to restart animation
-  badge.classList.add('badge-pop');
-}
-
-function churnJob() {
-  const rows = jobList.querySelectorAll('.job-row:not(.exiting)');
-  if (rows.length === 0) return;
-
-  // Remove oldest (first) row
-  const oldest = rows[0];
-  oldest.classList.add('exiting');
-  oldest.addEventListener('animationend', () => oldest.remove(), { once: true });
-
-  shownCount--;
-  updateBadge(shownCount);
-
-  // After short pause, add a new job at the bottom
-  setTimeout(() => {
-    const next = jobPool[poolIndex % jobPool.length];
-    poolIndex++;
-    jobList.appendChild(createJobRow(next));
-    shownCount++;
-    updateBadge(shownCount);
-  }, 600);
-}
-
-// Churn every 3 seconds
-setInterval(churnJob, 3000);
-
-/* ─── INTERACTIVE PIPELINE STEPPER ──────────────────────────────────── */
-
-const stepMeta = [
-  {
-    label: 'Step 01 — Enquiry',
-    title: 'Log a new lead in seconds',
-    desc: 'A customer calls about a job. Before you get back in the van, you\'ve logged their name, number, and what they need. No more leads going cold.',
-    mock: `<div class="mock-job-title">New enquiry</div>
-           <div class="mock-row"><span class="mock-label">Customer</span><span class="mock-value">Dave Thornton</span></div>
-           <div class="mock-row"><span class="mock-label">Phone</span><span class="mock-value">07712 345 678</span></div>
-           <div class="mock-row"><span class="mock-label">Job</span><span class="mock-value">Kitchen install</span></div>`
-  },
-  {
-    label: 'Step 02 — Quote',
-    title: 'Send a professional quote in one tap',
-    desc: 'Build a branded quote with line items and your logo. Send it as a PDF directly from your phone. Customer sees it before a competitor even calls back.',
-    mock: `<div class="mock-job-title">Quote — Thornton kitchen</div>
-           <div class="mock-line"><span>Labour (4 days)</span><span>£1,200</span></div>
-           <div class="mock-line"><span>Materials</span><span>£840</span></div>
-           <div class="mock-line total"><span>Total</span><span>£2,040</span></div>
-           <div class="mock-send-btn">Send quote</div>`
-  },
-  {
-    label: 'Step 03 — In Progress',
-    title: 'Track the job while you work',
-    desc: 'Activate the job when work starts. Log notes and photos on-site. Your whole team sees where every job is at — no more "where are we with the Thornton job?" calls.',
-    mock: `<div class="mock-status"><div class="mock-dot"></div>Day 2 of 4 · Thornton kitchen</div>
-           <div class="mock-note">Worktop layout marked up</div>
-           <div class="mock-note">Plumber confirmed for Thu</div>
-           <div class="mock-note">Photo added: underfloor prep</div>`
-  },
-  {
-    label: 'Step 04 — Invoice',
-    title: 'Convert quote to invoice automatically',
-    desc: 'Job done. One tap converts the accepted quote into a branded invoice. Send it while you\'re still on-site. Customers can pay by card instantly from the PDF.',
-    mock: `<div class="mock-job-title">Invoice #0042</div>
-           <div class="mock-line"><span>Kitchen install</span><span>£2,040</span></div>
-           <div class="mock-line total"><span>Due 21 Apr 2025</span><span>£2,040</span></div>
-           <div class="mock-send-btn">Send invoice</div>`
-  },
-  {
-    label: 'Step 05 — Paid',
-    title: 'Watch your cash flow update in real time',
-    desc: 'Payment lands. GraftLog marks the job paid and updates your dashboard. Outstanding balance drops to zero. No chasing, no spreadsheets, no midnight admin.',
-    mock: `<div class="mock-paid"><div class="mock-paid-icon"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>Paid · £2,040</div>
-           <div class="mock-stats">
-             <div class="mock-stat"><div class="mock-stat-val">£8,240</div><div class="mock-stat-label">This month</div></div>
-             <div class="mock-stat"><div class="mock-stat-val">£0</div><div class="mock-stat-label">Outstanding</div></div>
-           </div>`
-  }
-];
-
-const pipelineNodes = document.querySelectorAll('.pipeline-node');
-const stepPanel    = document.getElementById('stepPanel');
-let activeStep     = 0;
-let autoInterval   = null;
-const STEP_MS      = 3800;
-
-function renderPanel(idx) {
-  const d = stepMeta[idx];
-  stepPanel.innerHTML = `
-    <div class="step-panel-text">
-      <div class="step-panel-label">${d.label}</div>
-      <div class="step-panel-title">${d.title}</div>
-      <p class="step-panel-desc">${d.desc}</p>
-    </div>
-    <div class="step-panel-mock">${d.mock}</div>`;
-}
-
-function activateStep(idx) {
-  pipelineNodes.forEach((n, i) => n.classList.toggle('active', i === idx));
-  renderPanel(idx);
-  activeStep = idx;
-}
-
-function startAuto() {
-  clearInterval(autoInterval);
-  autoInterval = setInterval(() => {
-    activateStep((activeStep + 1) % pipelineNodes.length);
-  }, STEP_MS);
-}
-
-pipelineNodes.forEach((node, idx) => {
-  node.addEventListener('click', () => {
-    clearInterval(autoInterval);
-    activateStep(idx);
-    startAuto();
+  // Typed fields keep their width with a hidden ghost so nothing shifts while they fill in
+  const typed = [...sheet.querySelectorAll('.ty')].map(el => {
+    const text = el.textContent;
+    el.innerHTML = '<span class="ghost"></span><span class="live" aria-hidden="true"></span>';
+    el.firstChild.textContent = text;
+    return { el, text, live: el.lastChild, a: +el.dataset.a, b: +el.dataset.b, n: -1 };
   });
-});
+  const ticks = [...sheet.querySelectorAll('path[data-a]')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b }));
 
-activateStep(0);
-startAuto();
+  // The top copy that tears off is a filled-in clone of the sheet, titled Invoice
+  const clone = sheet.cloneNode(true);
+  clone.removeAttribute('id');
+  clone.classList.add('inv');
+  clone.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+  clone.querySelectorAll('.ty').forEach(n => { n.classList.add('on', 'done'); n.lastChild.textContent = n.firstChild.textContent; });
+  clone.querySelectorAll('.sent .ty').forEach(n => { n.lastChild.textContent = ''; });
+  clone.querySelectorAll('path[data-a]').forEach(n => n.style.setProperty('--k', 1));
+  flyer.appendChild(clone);
 
-/* ─── HAMBURGER MENU ─────────────────────────────────────────────── */
-const hamburger   = document.getElementById('navHamburger');
-const mobileMenu  = document.getElementById('navMobileMenu');
-let menuOpen      = false;
+  steps.forEach(s => s.style.setProperty('--w', s.querySelector('.nm').offsetWidth + 'px'));
+  root.classList.add('motion');
 
-function toggleMenu(force) {
-  menuOpen = (force !== undefined) ? force : !menuOpen;
-  mobileMenu.classList.toggle('open', menuOpen);
-  hamburger.classList.toggle('is-open', menuOpen);
-  hamburger.setAttribute('aria-expanded', menuOpen);
-}
+  let queued = false, last = -1, wasPaid = false;
+  function frame() {
+    queued = false;
+    const r = job.getBoundingClientRect();
+    const navH = parseFloat(getComputedStyle(stage).top) || 0;
+    const span = r.height - stage.offsetHeight;
+    const p = clamp((navH - r.top) / span);
+    if (p === last) return;
+    last = p;
 
-hamburger.addEventListener('click', (e) => {
-  e.stopPropagation();
-  toggleMenu();
-});
+    let idx = 0;
+    STARTS.forEach((s, i) => { if (p >= s) idx = i; });
+    steps.forEach((s, i) => { s.classList.toggle('active', i === idx); s.classList.toggle('done', i < idx || p >= 0.9); });
+    copies.forEach((c, i) => c.classList.toggle('active', i === idx));
 
-document.addEventListener('click', (e) => {
-  if (menuOpen && !e.target.closest('#navMobileMenu') && !e.target.closest('#navHamburger')) {
-    toggleMenu(false);
-  }
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && menuOpen) toggleMenu(false);
-});
-
-mobileMenu.querySelectorAll('a').forEach(a => {
-  a.addEventListener('click', () => toggleMenu(false));
-});
-
-/* ─── SCROLL ANIMATION: PROBLEM CARDS ─────────────────────────────── */
-const problemCards = document.querySelectorAll('.problem-item');
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        entry.target.classList.add('visible');
-      }));
-      observer.unobserve(entry.target);
+    for (const t of typed) {
+      const k = clamp((p - t.a) / (t.b - t.a));
+      const n = Math.round(k * t.text.length);
+      if (n !== t.n) { t.n = n; t.live.textContent = t.text.slice(0, n); }
+      t.el.classList.toggle('on', k > 0);
+      t.el.classList.toggle('done', k >= 1);
     }
-  });
-}, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+    for (const t of ticks) t.el.style.setProperty('--k', clamp((p - t.a) / (t.b - t.a)));
 
-problemCards.forEach(item => observer.observe(item));
+    const tk = clamp((p - 0.27) / 0.11);
+    const amount = tk < 0.18 ? 1200 * (tk / 0.18) : tk < 0.64 ? 1200 : 1200 + 840 * clamp((tk - 0.64) / 0.18);
+    total.textContent = '£' + Math.round(amount).toLocaleString('en-GB');
+
+    // Invoice: the white top copy lifts, tears and leaves; the amber duplicate stays in the book
+    const tear = clamp((p - 0.6) / 0.14);
+    const lift = clamp(tear / 0.3), fly = clamp((tear - 0.3) / 0.7);
+    flyer.classList.toggle('on', tear > 0 && tear < 1);
+    flyer.style.setProperty('--lift', lift);
+    flyer.style.setProperty('--fly', fly * fly);
+    sheet.classList.toggle('dup', tear > 0);
+    sheet.classList.toggle('inv', p >= 0.585);
+
+    const paid = p >= 0.88;
+    if (paid !== wasPaid) {
+      wasPaid = paid;
+      stamp.classList.toggle('on', paid);
+      ledger.classList.toggle('on', paid);
+      if (paid) { sheet.classList.remove('thump'); void sheet.offsetWidth; sheet.classList.add('thump'); }
+    }
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  frame();
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('live')));
+
+  document.querySelector('.wheel').classList.add('roll');
+
+  const io = new IntersectionObserver(entries => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); }
+  }, { threshold: 0.35 });
+  document.querySelectorAll('[data-seen]').forEach(el => io.observe(el));
+})();
 </script>
-
 </body>
 </html>
