@@ -772,7 +772,7 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
   const sizeRings = () => steps.forEach(s => s.style.setProperty('--w', s.querySelector('.nm').offsetWidth + 'px'));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeRings);
 
-  let on = false, queued = false, last = -1, wasPaid = false, width = innerWidth;
+  let on = false, queued = false, last = -1, wasPaid = false, width = innerWidth, height = innerHeight;
   function start() {
     on = true;
     wrap();
@@ -795,7 +795,15 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
     stamp.classList.remove('on');
     ledger.classList.remove('on');
   }
-  const sync = () => { const want = fits(); if (want !== on) (want ? start : stop)(); };
+  const sync = () => {
+    const want = fits();
+    if (want === on) return;
+    // Switching changes this section's height by several screens: keep a reader who is already past it where they are
+    const next = job.nextElementSibling;
+    const before = next.getBoundingClientRect().top;
+    (want ? start : stop)();
+    if (before < innerHeight / 2) scrollBy({ top: next.getBoundingClientRect().top - before, behavior: 'instant' });
+  };
 
   function frame() {
     queued = false;
@@ -845,14 +853,16 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', () => {
-    // Re-decide only when the width changes (rotation, window resize). Height alone also changes when a phone's
-    // toolbar hides mid-scroll, and switching the walkthrough on or off then would make the page jump.
-    if (innerWidth !== width) { width = innerWidth; sync(); }
+    // On the phone layout, ignore small height-only changes: a phone's toolbar hides mid-scroll, and switching the
+    // walkthrough on or off then would make the page jump. Rotation changes the width or moves the height a long way.
+    const w = innerWidth, h = innerHeight;
+    if (w !== width || w > 860 || Math.abs(h - height) > 150) { width = w; height = h; sync(); }
     sizeRings();
     queue();
   });
-  reduce.addEventListener('change', sync);
   sync();
+  if (reduce.addEventListener) reduce.addEventListener('change', sync);
+  else if (reduce.addListener) reduce.addListener(sync);
 })();
 </script>
 </body>
