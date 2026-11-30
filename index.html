@@ -118,8 +118,9 @@ section { scroll-margin-top: calc(var(--nav-h) + 12px); }
 .lh-top { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; font-size: 14px; font-weight: 600; color: var(--slate-2); }
 .serial { font-family: var(--typed); font-weight: 700; font-size: 22px; color: #B86F12; display: inline-flex; align-items: baseline; gap: 8px; }
 .serial small { font: 600 14px var(--print); color: var(--slate-2); }
-.wheel { display: inline-block; height: 1em; line-height: 1; overflow: hidden; vertical-align: -0.12em; }
-.wheel span { display: block; translate: 0 -1em; }
+/* The wheel is exactly one line tall, so its digit shares a baseline with the digits beside it in any font */
+.wheel { display: inline-block; height: 1.55em; height: 1lh; overflow: hidden; vertical-align: top; }
+.wheel span { display: block; translate: 0 -100%; }
 h1 {
   margin-top: clamp(14px, 2vw, 22px);
   font-weight: 900;
@@ -168,7 +169,7 @@ h1 {
   padding: clamp(18px, 2.6vw, 34px) 0 clamp(18px, 2.6vw, 34px) clamp(18px, 3vw, 40px);
   display: flex; align-items: center; justify-content: center;
 }
-.sheet-box { position: relative; width: min(100%, 680px, calc((100svh - 130px) / 0.89)); container-type: inline-size; }
+.sheet-box { position: relative; width: min(100%, 680px); container-type: inline-size; }
 .sheet {
   position: relative;
   background: var(--paper);
@@ -231,6 +232,8 @@ table.items { width: 100%; border-collapse: collapse; margin-top: 2.4cqw; font-s
 /* Scroll choreography: only when JS is running and motion is welcome */
 .motion .job { height: 480vh; }
 .motion .stage { position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); }
+/* Only the pinned stage has to fit the sheet inside the screen height; the static page lets it use the full width */
+.motion .sheet-box { width: min(100%, 680px, calc((100svh - 130px) / 0.89)); }
 .motion .hint { display: flex; }
 .motion .copies { min-height: 11.5em; }
 .motion .copy { position: absolute; inset: 0 0 auto 0; margin: 0; opacity: 0; translate: 0 10px; filter: blur(3px); }
@@ -264,7 +267,7 @@ table.items { width: 100%; border-collapse: collapse; margin-top: 2.4cqw; font-s
   0% { translate: 0 0; } 18% { translate: 2px 3px; } 40% { translate: -2px -1px; } 64% { translate: 1px 1px; } 100% { translate: 0 0; }
 }
 .wheel.roll span { animation: roll 700ms 500ms var(--out) both; }
-@keyframes roll { from { translate: 0 0; } to { translate: 0 -1em; } }
+@keyframes roll { from { translate: 0 0; } to { translate: 0 -100%; } }
 
 /* Section headings */
 .h2 { font-weight: 900; font-size: clamp(2rem, 4.6vw, 3.5rem); line-height: 1; letter-spacing: -0.03em; max-width: 18ch; }
@@ -394,7 +397,7 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
   .copy h2 { font-size: 1.16rem; }
   .ledger { display: none; }
   .tear { border-left: 0; border-top: 2px dashed var(--rule); padding: 14px 0 16px; align-items: flex-start; }
-  .sheet-box { width: min(100%, calc(100svh - 310px)); }
+  .motion .sheet-box { width: min(100%, calc(100svh - 310px)); }
   .note { grid-template-columns: 1fr; }
   .note div { padding-left: 0; }
   .notepad { background: repeating-linear-gradient(180deg, #fff 0 43px, var(--rule) 43px 44px); }
@@ -587,7 +590,7 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
           <tr><td><span>Professional quotes and invoices</span></td><td>Branded PDF invoices with your logo. Customers can pay by card directly from the document.</td><td><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Included</td></tr>
           <tr><td><span>Automatic payment reminders</span></td><td>GraftLog chases overdue invoices so you don't have to. Set it once and forget it.</td><td><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Included</td></tr>
           <tr><td><span>Revenue dashboard</span></td><td>See this month's earnings, outstanding invoices, and upcoming jobs at a glance.</td><td><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Included</td></tr>
-          <tr><td><span>Job scheduling</span></td><td>Calendar view of your upcoming jobs. Share your schedule with a laborer or second team member.</td><td><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Included</td></tr>
+          <tr><td><span>Job scheduling</span></td><td>Calendar view of your upcoming jobs. Share your schedule with a labourer or second team member.</td><td><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Included</td></tr>
           <tr><td><span>Xero and QuickBooks sync</span></td><td>Your invoices and payments sync automatically to Xero and QuickBooks. Hand your accountant clean books, no data entry needed.</td><td><svg class="tick" viewBox="0 0 20 16" aria-hidden="true"><path d="M2 9 L7 14 L18 2"/></svg>Included</td></tr>
         </tbody>
       </table>
@@ -716,9 +719,9 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
   const menu = document.querySelector('.menu');
   menu.addEventListener('click', e => { if (e.target.closest('.sheetmenu a')) menu.open = false; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const short = innerWidth > 860 ? innerHeight < 720 : innerHeight < 660;
-  if (reduce || short) return; // the static page is already complete: filled sheet, paid stamp, all five steps listed
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  // Without the walkthrough the static page is already complete: filled sheet, paid stamp, all five steps listed
+  const fits = () => !reduce.matches && (innerWidth > 860 ? innerHeight >= 720 : innerHeight >= 660);
   const root = document.documentElement;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const job = document.querySelector('.job');
@@ -733,32 +736,70 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
   const STARTS = [0, 0.2, 0.41, 0.6, 0.84];
 
   // Typed fields keep their width with a hidden ghost so nothing shifts while they fill in
-  const typed = [...sheet.querySelectorAll('.ty')].map(el => {
-    const text = el.textContent;
-    el.innerHTML = '<span class="ghost"></span><span class="live" aria-hidden="true"></span>';
-    el.firstChild.textContent = text;
-    return { el, text, live: el.lastChild, a: +el.dataset.a, b: +el.dataset.b, n: -1 };
+  const typed = [...sheet.querySelectorAll('.ty')].map(el => ({ el, text: el.textContent, live: null, a: +el.dataset.a, b: +el.dataset.b, n: -1 }));
+  const wrap = () => typed.forEach(t => {
+    t.el.innerHTML = '<span class="ghost"></span><span class="live" aria-hidden="true"></span>';
+    t.el.firstChild.textContent = t.text;
+    t.live = t.el.lastChild;
+    t.n = -1;
   });
+  const unwrap = () => typed.forEach(t => { t.el.textContent = t.text; t.el.classList.remove('on', 'done'); });
   const ticks = [...sheet.querySelectorAll('path[data-a]')].map(el => ({ el, a: +el.dataset.a, b: +el.dataset.b }));
+  const totalText = total.textContent;
 
-  // The top copy that tears off is a filled-in clone of the sheet, titled Invoice
-  const clone = sheet.cloneNode(true);
-  clone.removeAttribute('id');
-  clone.classList.add('inv');
-  clone.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-  clone.querySelectorAll('.ty').forEach(n => { n.classList.add('on', 'done'); n.lastChild.textContent = n.firstChild.textContent; });
-  clone.querySelectorAll('.sent .ty').forEach(n => { n.lastChild.textContent = ''; });
-  clone.querySelectorAll('path[data-a]').forEach(n => n.style.setProperty('--k', 1));
-  flyer.appendChild(clone);
+  // One-off setup, the first time the walkthrough runs
+  let built = false;
+  function build() {
+    built = true;
+    // The top copy that tears off is a filled-in clone of the sheet, titled Invoice
+    const clone = sheet.cloneNode(true);
+    clone.removeAttribute('id');
+    clone.classList.add('inv');
+    clone.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    clone.querySelectorAll('.ty').forEach(n => { n.classList.add('on', 'done'); n.lastChild.textContent = n.firstChild.textContent; });
+    clone.querySelectorAll('.sent .ty').forEach(n => { n.lastChild.textContent = ''; });
+    clone.querySelectorAll('path[data-a]').forEach(n => n.style.setProperty('--k', 1));
+    flyer.appendChild(clone);
+
+    document.querySelector('.wheel').classList.add('roll');
+
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); }
+    }, { threshold: 0.35 });
+    document.querySelectorAll('[data-seen]').forEach(el => io.observe(el));
+  }
 
   const sizeRings = () => steps.forEach(s => s.style.setProperty('--w', s.querySelector('.nm').offsetWidth + 'px'));
-  sizeRings();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeRings);
-  root.classList.add('motion');
 
-  let queued = false, last = -1, wasPaid = false;
+  let on = false, queued = false, last = -1, wasPaid = false, width = innerWidth;
+  function start() {
+    on = true;
+    wrap();
+    if (!built) build();
+    sizeRings();
+    root.classList.add('motion');
+    last = -1;
+    wasPaid = false;
+    frame();
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (on) root.classList.add('live'); }));
+  }
+  // Back to the static page exactly as it was served
+  function stop() {
+    on = false;
+    root.classList.remove('motion', 'live');
+    unwrap();
+    total.textContent = totalText;
+    sheet.classList.remove('dup', 'inv', 'thump');
+    flyer.classList.remove('on');
+    stamp.classList.remove('on');
+    ledger.classList.remove('on');
+  }
+  const sync = () => { const want = fits(); if (want !== on) (want ? start : stop)(); };
+
   function frame() {
     queued = false;
+    if (!on) return;
     const r = job.getBoundingClientRect();
     const navH = parseFloat(getComputedStyle(stage).top) || 0;
     const span = r.height - stage.offsetHeight;
@@ -803,16 +844,15 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
   }
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
   addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', () => { sizeRings(); queue(); });
-  frame();
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('live')));
-
-  document.querySelector('.wheel').classList.add('roll');
-
-  const io = new IntersectionObserver(entries => {
-    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); }
-  }, { threshold: 0.35 });
-  document.querySelectorAll('[data-seen]').forEach(el => io.observe(el));
+  addEventListener('resize', () => {
+    // Re-decide only when the width changes (rotation, window resize). Height alone also changes when a phone's
+    // toolbar hides mid-scroll, and switching the walkthrough on or off then would make the page jump.
+    if (innerWidth !== width) { width = innerWidth; sync(); }
+    sizeRings();
+    queue();
+  });
+  reduce.addEventListener('change', sync);
+  sync();
 })();
 </script>
 </body>
