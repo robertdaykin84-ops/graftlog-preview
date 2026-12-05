@@ -257,7 +257,9 @@ table.iv-items { width: 100%; border-collapse: collapse; font-size: 0.92em; font
 .flyer .invoice { display: block; }
 /* Phone-sized invoice: drop the lines a customer can live without so the rest stays readable */
 @container (max-width: 420px) {
-  .iv-from span + span, .iv-thanks { display: none; }
+  .iv-from span + span, .iv-thanks, .iv-pay > div:first-child { display: none; }
+  .iv-pay { grid-template-columns: 1fr; margin-top: 1.6cqw; padding-top: 1.4cqw; }
+  .iv-meta { padding: 1.8cqw 0; }
 }
 .flyer { position: absolute; inset: 0; z-index: 3; visibility: hidden; pointer-events: none; transform-origin: 0 0; }
 .flyer .sheet { height: 100%; -webkit-mask: radial-gradient(circle at 0 7px, transparent 3px, #000 3.6px) 0 0 / 100% 14px; mask: radial-gradient(circle at 0 7px, transparent 3px, #000 3.6px) 0 0 / 100% 14px; }
@@ -956,7 +958,7 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
     flyer.style.setProperty('--lift', lift);
     flyer.style.setProperty('--fly', fly * fly);
     invoice.classList.toggle('dup', tear > 0);
-    sheetBox.classList.toggle('inv', p >= 0.585);
+    sheetBox.classList.toggle('inv', p >= STARTS[3]);
 
     const paid = p >= 0.88;
     if (paid !== wasPaid) {
