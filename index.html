@@ -160,7 +160,8 @@ h1 {
 .ledger div { display: grid; }
 .ledger b { font-size: clamp(1.3rem, 2.2vw, 1.8rem); }
 .ledger span { font: 500 13px var(--print); color: var(--slate-2); }
-.hint { margin-top: auto; font-size: 13.5px; color: var(--slate-2); display: none; align-items: center; gap: 8px; }
+.foil-end { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.hint { font-size: 13.5px; color: var(--slate-2); display: none; align-items: center; gap: 8px; }
 .hint svg { width: 14px; height: 18px; }
 
 .tear {
@@ -186,9 +187,7 @@ h1 {
 .sheet.dup .daybox { border-color: var(--dup-ink); }
 .sheet.dup .daybox path { stroke: var(--dup-ink); }
 .sh-head { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid currentColor; padding-bottom: 2.2cqw; }
-.doc { font-weight: 900; font-size: 5.4cqw; line-height: 1; letter-spacing: -0.03em; height: 1em; overflow: hidden; }
-.doc span { display: block; height: 1em; transition: translate 420ms var(--out); }
-.sheet.inv .doc span { translate: 0 -100%; }
+.doc { font-weight: 900; font-size: 5.4cqw; line-height: 1; letter-spacing: -0.03em; }
 .sh-head .no { font: 700 3.3cqw var(--typed); }
 .fields { display: grid; grid-template-columns: 1.15fr 1fr; }
 .f { border-bottom: 1px solid var(--rule); padding: 1.9cqw 0 1.3cqw; min-width: 0; }
@@ -225,12 +224,49 @@ table.items { width: 100%; border-collapse: collapse; margin-top: 2.4cqw; font-s
   text-align: center;
 }
 .stamp small { display: block; font: 700 2.5cqw/1.3 var(--typed); letter-spacing: 0; margin-top: 0.6cqw; }
+/* Invoice: a typeset document, not a handwritten pad sheet. Only the walkthrough shows it */
+.invoice { display: none; }
+.iv-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 3cqw; padding-bottom: 2.4cqw; border-bottom: 2px solid currentColor; }
+.iv-title { font-weight: 900; font-size: 6.2cqw; line-height: 1; letter-spacing: -0.03em; }
+.iv-no { margin-top: 1cqw; font: 700 1.1em var(--typed); }
+.iv-from { display: grid; text-align: right; font-size: 0.82em; line-height: 1.4; }
+.iv-from b { font-size: 1.2em; }
+.iv-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; padding: 2.4cqw 0; font-size: 0.9em; line-height: 1.4; }
+.iv-meta > div { display: grid; }
+.iv-meta dl { display: grid; grid-template-columns: auto 1fr; gap: 0.4cqw 2cqw; margin: 0; }
+.iv-meta dt { font-weight: 600; font-size: 0.86em; color: var(--slate-2); align-self: center; }
+.iv-meta dd { margin: 0; text-align: right; font-weight: 600; }
+table.iv-items { width: 100%; border-collapse: collapse; font-size: 0.92em; font-variant-numeric: tabular-nums; }
+.iv-items thead th { text-align: left; font-weight: 600; font-size: 0.84em; color: var(--slate-2); background: var(--paper-2); padding: 1cqw 1.2cqw; border-block: 1px solid var(--rule); }
+.iv-items td { padding: 1.4cqw 1.2cqw; border-bottom: 1px solid var(--rule); }
+.iv-items th:not(:first-child), .iv-items td:not(:first-child) { text-align: right; white-space: nowrap; }
+.iv-items tfoot th { text-align: right; font-weight: 500; padding: 1cqw 1.2cqw 0; }
+.iv-items tfoot td { border: 0; padding: 1cqw 1.2cqw 0; }
+.iv-items tfoot .due th, .iv-items tfoot .due td { font-weight: 800; font-size: 1.3em; padding-top: 1.6cqw; }
+.iv-items tfoot .due td { border-top: 2px solid currentColor; }
+.iv-pay { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3cqw; margin-top: 2.6cqw; padding-top: 2cqw; border-top: 1px solid var(--rule); font-size: 0.86em; line-height: 1.4; }
+.iv-pay .sent { margin: 0; border: 0; padding: 0; min-height: 0; }
+.iv-pay .val { font-size: 1.1em; white-space: normal; }
+.iv-thanks { margin-top: 2.4cqw; font-size: 0.84em; color: var(--slate-2); }
+.sheet.dup .iv-meta dt, .sheet.dup .iv-thanks { color: var(--dup-ink); }
+.sheet.dup .iv-items thead th { background: rgba(122, 74, 16, 0.08); color: var(--dup-ink); }
+.sheet.dup .iv-items th, .sheet.dup .iv-items td, .sheet.dup .iv-pay, .sheet.dup .iv-head { border-color: rgba(122, 74, 16, 0.35); }
+.sheet.dup .iv-items .due td { border-color: var(--dup-ink); }.motion .sheet-box > .invoice { display: block; position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+.motion .sheet-box.inv > .invoice { visibility: visible; }
+.motion .sheet-box.inv > #sheet { visibility: hidden; }
+.flyer .invoice { display: block; }
+/* Phone-sized invoice: drop the lines a customer can live without so the rest stays readable */
+@container (max-width: 420px) {
+  .iv-from span + span, .iv-thanks, .iv-pay > div:first-child { display: none; }
+  .iv-pay { grid-template-columns: 1fr; margin-top: 1.6cqw; padding-top: 1.4cqw; }
+  .iv-meta { padding: 1.8cqw 0; }
+}
 .flyer { position: absolute; inset: 0; z-index: 3; visibility: hidden; pointer-events: none; transform-origin: 0 0; }
 .flyer .sheet { height: 100%; -webkit-mask: radial-gradient(circle at 0 7px, transparent 3px, #000 3.6px) 0 0 / 100% 14px; mask: radial-gradient(circle at 0 7px, transparent 3px, #000 3.6px) 0 0 / 100% 14px; }
 .flyer .stamp { display: none; }
 
 /* Scroll choreography: only when JS is running and motion is welcome */
-.motion .job { height: 480vh; }
+.motion .job { height: 300vh; }
 .motion .stage { position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); }
 /* Only the pinned stage has to fit the sheet inside the screen height; the static page lets it use the full width */
 .motion .sheet-box { width: min(100%, 680px, calc((100svh - 130px) / 0.89)); }
@@ -271,6 +307,13 @@ table.items { width: 100%; border-collapse: collapse; margin-top: 2.4cqw; font-s
 
 /* Section headings */
 .h2 { font-weight: 900; font-size: clamp(2rem, 4.6vw, 3.5rem); line-height: 1; letter-spacing: -0.03em; max-width: 18ch; }
+.demo-video { margin: clamp(24px, 3.4vw, 40px) 0 0; }
+.demo-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--slate); border: 1.5px solid var(--slate); box-shadow: 0 24px 40px -28px rgba(26, 37, 64, 0.6); }
+.demo-video ol { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 24px; counter-reset: demo; font-size: 14.5px; color: var(--slate-2); }
+.demo-video li { counter-increment: demo; display: flex; gap: 8px; align-items: baseline; }
+.demo-video li::before { content: counter(demo); font: 700 13px var(--typed); color: #B86F12; }
+.demo-cta { margin-top: clamp(20px, 3vw, 32px); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.demo-cta p { flex: 1 1 280px; font-size: 14.5px; color: var(--slate-2); max-width: 56ch; }
 .sub { margin-top: 16px; color: var(--slate-2); font-size: clamp(1.02rem, 1.4vw, 1.18rem); max-width: 56ch; }
 
 /* Before: the old notepad */
@@ -442,6 +485,7 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
     <a href="#features">Features</a>
     <a href="#how">How it works</a>
     <a href="#pricing">Pricing</a>
+    <a href="#demo">Demo</a>
     <a href="#">Blog</a>
   </nav>
   <div class="right">
@@ -451,6 +495,7 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
         <a href="#features">Features</a>
         <a href="#how">How it works</a>
         <a href="#pricing">Pricing</a>
+        <a href="#demo">Demo</a>
         <a href="#">Blog</a>
       </div>
     </details>
@@ -472,6 +517,7 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
         <p class="lede">GraftLog manages your full job pipeline: enquiries, quotes, scheduling, invoicing, and payments. Spend less time on admin and more time on the tools.</p>
         <div class="cta-row">
           <a class="btn" href="https://app.graftlog.co.uk/sign-up">Get started free</a>
+          <a class="btn plain" href="#demo">Watch the demo</a>
           <a class="btn plain" href="#how">See a job go through</a>
           <p>Free for 14 days. No card required. Cancel anytime.</p>
           <p>Already using GraftLog? <a href="https://app.graftlog.co.uk/sign-in">Log in</a></p>
@@ -505,14 +551,17 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
           <div><b>£0</b><span>Outstanding</span></div>
         </div>
 
-        <p class="hint"><svg viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1v15M2 11l5 5 5-5"/></svg>Scroll to move the job on</p>
+        <div class="foil-end">
+          <p class="hint"><svg viewBox="0 0 14 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1v15M2 11l5 5 5-5"/></svg>Scroll to move the job on</p>
+          <a class="btn plain small" href="#demo">Watch the demo</a>
+        </div>
       </div>
 
       <div class="tear">
         <div class="sheet-box">
           <div class="sheet" id="sheet">
             <div class="sh-head">
-              <div class="doc"><span>Job sheet</span><span aria-hidden="true">Invoice</span></div>
+              <div class="doc"><span>Job sheet</span></div>
               <div class="no">No. 0042</div>
             </div>
             <div class="fields">
@@ -545,12 +594,79 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
               <span class="lbl">Invoice sent</span>
               <span class="val"><span class="ty" data-a="0.74" data-b="0.80">Fri 16:42, pay-by-card link</span></span>
             </div>
+            <div class="stamp">PAID<small>£2,040 Mon 09:05</small></div>
+          </div>
+          <!-- The walkthrough swaps the job sheet for a proper invoice at the Invoice step -->
+          <div class="sheet invoice" id="invoice" role="group" aria-label="Invoice INV-0042">
+            <div class="iv-head">
+              <div>
+                <div class="iv-title">Invoice</div>
+                <div class="iv-no">INV-0042</div>
+              </div>
+              <div class="iv-from">
+                <b>Hale &amp; Co. Building</b>
+                <span>12 Station Road, Leeds LS1 4AB</span>
+                <span>accounts@haleandco.example</span>
+              </div>
+            </div>
+            <div class="iv-meta">
+              <div><span class="lbl">Bill to</span><b>Dave Thornton</b><span>14 Elm Grove, Leeds LS6 2AB</span></div>
+              <dl>
+                <dt>Issued</dt><dd>Fri 16:42</dd>
+                <dt>Due</dt><dd>Within 14 days</dd>
+                <dt>Job</dt><dd>Kitchen install</dd>
+              </dl>
+            </div>
+            <table class="iv-items">
+              <thead><tr><th scope="col">Description</th><th scope="col">Qty</th><th scope="col">Rate</th><th scope="col">Amount</th></tr></thead>
+              <tbody>
+                <tr><td>Labour, kitchen fit</td><td>4 days</td><td>£300</td><td>£1,200</td></tr>
+                <tr><td>Materials: units, worktop, fixings</td><td>1</td><td>£840</td><td>£840</td></tr>
+              </tbody>
+              <tfoot>
+                <tr><th scope="row" colspan="3">Subtotal</th><td>£2,040</td></tr>
+                <tr><th scope="row" colspan="3">VAT (not VAT registered)</th><td>£0</td></tr>
+                <tr class="due"><th scope="row" colspan="3">Amount due</th><td>£2,040</td></tr>
+              </tfoot>
+            </table>
+            <div class="iv-pay">
+              <div><span class="lbl">How to pay</span>Pay by card with the link in your email, or by bank transfer quoting INV-0042.</div>
+              <div class="sent"><span class="lbl">Sent</span><span class="val"><span class="ty" data-a="0.74" data-b="0.80">Fri 16:42, pay-by-card link</span></span></div>
+            </div>
+            <p class="iv-thanks">Thank you for your business.</p>
             <div class="stamp" id="stamp">PAID<small>£2,040 Mon 09:05</small></div>
           </div>
           <div class="flyer" id="flyer" aria-hidden="true"></div>
         </div>
       </div>
 
+    </div>
+  </section>
+
+  <div class="perf" aria-hidden="true"></div>
+
+  <section class="sheet-pad wrap" id="demo">
+    <div class="inner">
+      <h2 class="h2">See it in under 30 seconds.</h2>
+      <p class="sub">A demonstration with sample data: the pipeline, adding a quick job, booking it in, raising the invoice and tracking the money.</p>
+      <figure class="demo-video">
+        <video controls muted playsinline preload="none" poster="media/graftlog-demo.jpg" width="1280" height="720" aria-describedby="demo-steps">
+          <source src="media/graftlog-demo.mp4" type="video/mp4">
+        </video>
+        <figcaption id="demo-steps">
+          <ol>
+            <li>See every job in one pipeline</li>
+            <li>Add a job in seconds</li>
+            <li>Book it in your schedule</li>
+            <li>Raise the invoice in one tap</li>
+            <li>Track the money coming in</li>
+          </ol>
+        </figcaption>
+      </figure>
+      <div class="demo-cta">
+        <a class="btn" href="https://app.graftlog.co.uk/sign-up">Start free trial</a>
+        <p>This is a demonstration. Start a free 14-day trial to use the full software, with customer support. No card required.</p>
+      </div>
     </div>
   </section>
 
@@ -727,6 +843,8 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
   const job = document.querySelector('.job');
   const stage = job.querySelector('.stage');
   const sheet = document.getElementById('sheet');
+  const invoice = document.getElementById('invoice');
+  const sheetBox = sheet.parentElement;
   const flyer = document.getElementById('flyer');
   const stamp = document.getElementById('stamp');
   const total = document.getElementById('total');
@@ -736,7 +854,7 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
   const STARTS = [0, 0.2, 0.41, 0.6, 0.84];
 
   // Typed fields keep their width with a hidden ghost so nothing shifts while they fill in
-  const typed = [...sheet.querySelectorAll('.ty')].map(el => ({ el, text: el.textContent, live: null, a: +el.dataset.a, b: +el.dataset.b, n: -1 }));
+  const typed = [...sheet.querySelectorAll('.ty'), ...invoice.querySelectorAll('.ty')].map(el => ({ el, text: el.textContent, live: null, a: +el.dataset.a, b: +el.dataset.b, n: -1 }));
   const wrap = () => typed.forEach(t => {
     t.el.innerHTML = '<span class="ghost"></span><span class="live" aria-hidden="true"></span>';
     t.el.firstChild.textContent = t.text;
@@ -751,14 +869,13 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
   let built = false;
   function build() {
     built = true;
-    // The top copy that tears off is a filled-in clone of the sheet, titled Invoice
-    const clone = sheet.cloneNode(true);
+    // The top copy that tears off is a clone of the invoice; the amber duplicate stays behind as your copy
+    const clone = invoice.cloneNode(true);
     clone.removeAttribute('id');
-    clone.classList.add('inv');
+    clone.removeAttribute('role');
+    clone.removeAttribute('aria-label');
     clone.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-    clone.querySelectorAll('.ty').forEach(n => { n.classList.add('on', 'done'); n.lastChild.textContent = n.firstChild.textContent; });
     clone.querySelectorAll('.sent .ty').forEach(n => { n.lastChild.textContent = ''; });
-    clone.querySelectorAll('path[data-a]').forEach(n => n.style.setProperty('--k', 1));
     flyer.appendChild(clone);
 
     document.querySelector('.wheel').classList.add('roll');
@@ -790,7 +907,8 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
     root.classList.remove('motion', 'live');
     unwrap();
     total.textContent = totalText;
-    sheet.classList.remove('dup', 'inv', 'thump');
+    invoice.classList.remove('dup', 'thump');
+    sheetBox.classList.remove('inv');
     flyer.classList.remove('on');
     stamp.classList.remove('on');
     ledger.classList.remove('on');
@@ -839,15 +957,15 @@ table.inc { width: 100%; border-collapse: collapse; margin-top: clamp(30px, 4.4v
     flyer.classList.toggle('on', tear > 0 && tear < 1);
     flyer.style.setProperty('--lift', lift);
     flyer.style.setProperty('--fly', fly * fly);
-    sheet.classList.toggle('dup', tear > 0);
-    sheet.classList.toggle('inv', p >= 0.585);
+    invoice.classList.toggle('dup', tear > 0);
+    sheetBox.classList.toggle('inv', p >= STARTS[3]);
 
     const paid = p >= 0.88;
     if (paid !== wasPaid) {
       wasPaid = paid;
       stamp.classList.toggle('on', paid);
       ledger.classList.toggle('on', paid);
-      if (paid) { sheet.classList.remove('thump'); void sheet.offsetWidth; sheet.classList.add('thump'); }
+      if (paid) { invoice.classList.remove('thump'); void invoice.offsetWidth; invoice.classList.add('thump'); }
     }
   }
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };

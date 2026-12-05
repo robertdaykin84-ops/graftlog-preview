@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>GraftLog demo</title>
+<meta name="description" content="Click around a demonstration of GraftLog with sample jobs, customers and invoices. Start a free trial to use the full software.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
+<style>
+/* Mirrors the GraftLog app theme (app/globals.css) so the demo looks like the real thing */
+:root {
+  --sidebar: #1E293B;
+  --cream: #F1F5F9;
+  --gold: #EE9800;
+  --gold-dark: #B87400;
+  --gold-subtle: rgba(238, 152, 0, 0.12);
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --border: #CBD5E1;
+  --card-bg: #FFFFFF;
+  --card-hover-bg: #F8FAFC;
+  --col-a: #F1F5F9;
+  --col-b: #E8EEF5;
+  --ok: #166534; --ok-bg: #DCFCE7;
+  --warn: #92400E; --warn-bg: #FEF3C7;
+  --info: #1E40AF; --info-bg: #DBEAFE;
+  --mute-bg: #E2E8F0;
+  --bad: #991B1B; --bad-bg: #FEE2E2;
+  --shadow-card: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+  --shadow-pop: 0 20px 40px -12px rgba(15, 23, 42, 0.35);
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --sans: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  --banner-h: 48px;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--cream); color: var(--text-primary); font: 400 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Demo banner: always visible so nobody mistakes this for a real account */
+.banner {
+  position: sticky; top: 0; z-index: 40;
+  min-height: var(--banner-h);
+  display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap;
+  padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px));
+  background: var(--gold); color: var(--text-primary);
+}
+.banner p { flex: 1 1 280px; font-size: 14px; }
+.banner b { font-weight: 600; }
+.banner .acts { display: flex; gap: 8px; align-items: center; }
+.banner .back { font-size: 14px; font-weight: 500; padding: 8px; }
+
+/* Buttons and fields: one look each */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 8px 16px; border-radius: 8px; border: 0;
+  font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer;
+  background: var(--gold); color: var(--text-primary); box-shadow: 0 1px 2px 0 rgba(15, 23, 42, 0.12);
+}
+.btn:hover { background: #F5B833; }
+.btn.dark { background: var(--sidebar); color: #FFFFFF; }
+.btn.dark:hover { background: #334155; }
+.btn.ghost { background: var(--card-bg); color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--border); }
+.btn.ghost:hover { background: var(--card-hover-bg); }
+.btn.sm { min-height: 32px; padding: 4px 12px; margin-left: 8px; }
+.gap-top { margin-top: 16px; }
+.gap-bottom { margin-bottom: 16px; }
+.narrow { max-width: 560px; }
+label.field { display: grid; gap: 4px; font-size: 14px; font-weight: 500; color: var(--text-secondary); }
+.field input, .field select, .field textarea {
+  min-height: 40px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--card-bg); color: var(--text-primary); font-weight: 400;
+}
+.field textarea { min-height: 80px; resize: vertical; }
+.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 0; border-color: var(--gold); }
+
+/* Shell */
+.shell { display: flex; min-height: calc(100vh - var(--banner-h)); }
+.side { width: 240px; flex-shrink: 0; background: var(--sidebar); color: #FFFFFF; display: flex; flex-direction: column; position: sticky; top: var(--banner-h); height: calc(100vh - var(--banner-h)); overflow-y: auto; }
+.side .logo { padding: 28px 24px 20px; font: 700 28px/1 var(--serif); color: var(--gold); }
+.side nav { display: grid; gap: 2px; padding: 0 12px; }
+.navlink { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; text-decoration: none; color: rgba(255, 255, 255, 0.6); border: 1px solid transparent; }
+.navlink:hover { color: rgba(255, 255, 255, 0.9); background: rgba(255, 255, 255, 0.04); }
+.navlink[aria-current="page"] { color: #FFFFFF; background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.06); }
+.navlink svg { width: 18px; height: 18px; flex-shrink: 0; }
+.side .org { margin-top: auto; padding: 20px 24px; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 14px; color: rgba(255, 255, 255, 0.6); }
+.side .org b { display: block; color: #FFFFFF; font-weight: 500; }
+main { flex: 1; min-width: 0; padding: 32px clamp(16px, 3vw, 40px) 48px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.head h1 { font: 700 36px/1.1 var(--serif); letter-spacing: -0.01em; }
+.head p { color: var(--text-muted); margin-top: 4px; }
+.backlink { display: inline-flex; gap: 4px; align-items: center; margin-bottom: 12px; font-size: 14px; color: var(--text-secondary); text-decoration: none; }
+.backlink:hover { color: var(--text-primary); text-decoration: underline; }
+
+/* Cards, tables, badges */
+.card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow-card); }
+.card.pad { padding: 20px; }
+.card h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+.grid { display: grid; gap: 16px; }
+.grid.two { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.grid.stats { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.stat b { display: block; font: 700 28px/1.2 var(--serif); }
+.stat span { color: var(--text-muted); font-size: 14px; }
+.stat small { display: block; color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+.tablewrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { font-size: 12px; font-weight: 500; color: var(--text-muted); }
+td:last-child, th:last-child { width: 100%; }
+td.num, th.num { text-align: right; width: auto; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr.link { cursor: pointer; }
+tbody tr.link:hover { background: var(--card-hover-bg); }
+td a { font-weight: 500; text-decoration: none; }
+td a:hover { text-decoration: underline; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; background: var(--mute-bg); color: var(--text-secondary); }
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+.badge.info { background: var(--info-bg); color: var(--info); }
+.badge.bad { background: var(--bad-bg); color: var(--bad); }
+.muted { color: var(--text-muted); }
+.empty { padding: 32px 16px; text-align: center; color: var(--text-muted); }
+
+/* Pipeline board */
+.board { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 8px; }
+.col { border-radius: 12px; padding: 12px; min-height: 280px; }
+.col:nth-child(odd) { background: var(--col-a); }
+.col:nth-child(even) { background: var(--col-b); }
+.col h2 { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+.col h2 span { background: var(--border); color: var(--text-secondary); border-radius: 999px; padding: 0 8px; font-size: 12px; font-weight: 500; }
+.col .none { border: 1px dashed var(--border); border-radius: 8px; padding: 16px; text-align: center; color: var(--text-muted); font-size: 12px; }
+.jobcard { display: block; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 8px; text-decoration: none; box-shadow: var(--shadow-card); }
+.jobcard:hover { background: var(--card-hover-bg); border-color: #94A3B8; }
+.jobcard b { display: block; font-weight: 600; }
+.jobcard span { display: block; color: var(--text-secondary); }
+.jobcard .meta { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--text-muted); }
+.jobcard .new { margin-left: 4px; }
+.chase { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 12px 16px; margin-bottom: 20px; border-radius: 12px; background: var(--warn-bg); color: var(--warn); }
+
+/* Schedule */
+.week { display: grid; grid-template-columns: repeat(7, minmax(120px, 1fr)); gap: 8px; overflow-x: auto; }
+.day { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-height: 180px; }
+.day h2 { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.day.today { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.slot { display: block; padding: 8px; border-radius: 8px; background: var(--gold-subtle); margin-bottom: 8px; text-decoration: none; font-size: 12px; }
+.slot b { display: block; font-size: 14px; font-weight: 600; }
+
+/* Reports bars */
+.bars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; align-items: end; height: 200px; padding-top: 8px; }
+.bar { display: grid; grid-template-rows: 1fr auto auto; gap: 4px; height: 100%; text-align: center; font-size: 12px; color: var(--text-muted); }
+.bar i { align-self: end; display: block; border-radius: 6px 6px 0 0; background: var(--sidebar); }
+.bar.now i { background: var(--gold); }
+.bar b { color: var(--text-primary); font-weight: 500; }
+
+/* Job detail */
+.detail dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
+.detail dt { color: var(--text-muted); }
+.detail dd { margin: 0; }
+.steps { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.steps span { padding: 4px 12px; border-radius: 999px; background: var(--mute-bg); color: var(--text-muted); font-size: 12px; font-weight: 500; }
+.steps span.done { background: var(--sidebar); color: #FFFFFF; }
+.steps span.now { background: var(--gold); color: var(--text-primary); }
+.acts-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.notes li { margin-bottom: 8px; }
+.notes { padding-left: 20px; margin: 0; }
+
+/* Dialogs */
+dialog { border: 0; border-radius: 12px; padding: 0; width: min(480px, calc(100vw - 32px)); box-shadow: var(--shadow-pop); color: var(--text-primary); }
+dialog::backdrop { background: rgba(15, 23, 42, 0.5); }
+dialog form, dialog .body { padding: 24px; display: grid; gap: 16px; }
+dialog h2 { font: 700 28px/1.1 var(--serif); }
+dialog .foot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+dialog .left { font-size: 12px; color: var(--text-muted); }
+
+/* Toast */
+.toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; z-index: 60; max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: 8px; background: var(--sidebar); color: #FFFFFF; box-shadow: var(--shadow-pop); opacity: 0; pointer-events: none; transition: opacity 200ms; }
+.toast.on { opacity: 1; }
+
+/* Phones: bottom tabs and a More sheet, like the app */
+.tabs, .more { display: none; }
+@media (max-width: 767px) {
+  .side { display: none; }
+  main { padding: 20px 16px 96px; }
+  .head h1 { font-size: 28px; }
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--sidebar); padding: 4px 4px max(4px, env(safe-area-inset-bottom, 0px)); }
+  .tabs a, .tabs button { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border: 0; background: none; color: rgba(255, 255, 255, 0.6); font-size: 12px; text-decoration: none; cursor: pointer; border-radius: 8px; }
+  .tabs [aria-current="page"], .tabs button[aria-expanded="true"] { color: #FFFFFF; background: rgba(255, 255, 255, 0.08); }
+  .tabs svg { width: 20px; height: 20px; }
+  .more[data-open="true"] { display: grid; position: fixed; left: 8px; right: 8px; bottom: 72px; z-index: 31; background: var(--sidebar); border-radius: 12px; padding: 8px; gap: 2px; box-shadow: var(--shadow-pop); }
+  .board { grid-template-columns: repeat(5, minmax(240px, 80vw)); scroll-snap-type: x mandatory; }
+  .col { scroll-snap-align: start; }
+  .banner .back { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+
+/* Invoice document */
+.doc-inv { padding: 32px; max-width: 760px; }
+.di-head { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 2px solid var(--text-primary); }
+.di-title { font: 700 36px/1 var(--serif); }
+.di-no { margin-top: 4px; font-weight: 600; color: var(--text-secondary); }
+.di-from { display: grid; text-align: right; color: var(--text-secondary); }
+.di-from b { color: var(--text-primary); font-weight: 600; }
+.di-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 0; }
+.di-meta > div { display: grid; }
+.di-meta b { font-weight: 600; }
+.di-meta dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; }
+.di-meta dt { color: var(--text-muted); }
+.di-meta dd { margin: 0; text-align: right; font-weight: 500; }
+.doc-inv th, .doc-inv td { padding: 8px 12px; }
+.doc-inv thead th { background: var(--cream); }
+.doc-inv tfoot th { font-size: 14px; font-weight: 500; color: var(--text-secondary); border: 0; }
+.doc-inv tfoot td { border: 0; }
+.doc-inv .di-due th, .doc-inv .di-due td { font-size: 20px; font-weight: 600; color: var(--text-primary); border-top: 2px solid var(--text-primary); }
+.di-pay { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-secondary); }
+
+/* Recording mode (?video): no banner, a caption per step and a visible pointer */
+.cap, .cursor { display: none; }
+.video { --banner-h: 0px; }
+.video .banner { display: none; }
+.video .cap { display: flex; align-items: center; gap: 12px; position: fixed; left: 264px; bottom: 24px; z-index: 70; padding: 12px 20px; border-radius: 12px; background: var(--sidebar); color: #FFFFFF; font-size: 20px; font-weight: 500; box-shadow: var(--shadow-pop); opacity: 0; translate: 0 8px; transition: opacity 250ms, translate 350ms; }
+.video .cap.on { opacity: 1; translate: 0 0; }
+.video .cap b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; background: var(--gold); color: var(--text-primary); font-size: 16px; }
+.video .cursor { display: block; position: fixed; left: 0; top: 0; z-index: 80; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 999px; background: rgba(238, 152, 0, 0.35); border: 2px solid var(--gold); pointer-events: none; transition: translate 600ms cubic-bezier(0.3, 0.7, 0.3, 1), scale 150ms; }
+.video .cursor.down { scale: 0.7; }
+.video .toast { top: 24px; bottom: auto; left: auto; right: 24px; translate: 0 0; }
+.video dialog .left { display: none; }
+</style>
+</head>
+<body>
+
+<div class="banner" role="region" aria-label="Demo notice">
+  <p><b>This is a demonstration.</b> Sample data only: nothing is saved or sent. Start a free trial to use the full software, with customer support.</p>
+  <div class="acts">
+    <a class="back" href="/">Back to site</a>
+    <a class="btn dark" href="https://app.graftlog.co.uk/sign-up">Start free trial</a>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="side" aria-label="Main navigation">
+    <div class="logo">GraftLog</div>
+    <nav id="sidenav"></nav>
+    <div class="org"><b>Hale &amp; Co. Building</b>Demo account</div>
+  </aside>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<nav class="tabs" id="tabs" aria-label="Main navigation"></nav>
+<nav class="more" id="more" aria-label="More pages" data-open="false"></nav>
+
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="cap" id="cap" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"></div>
+<script>if (new URLSearchParams(location.search).has('video')) document.documentElement.classList.add('video');</script>
+
+<script>
+(() => {
+  // Everything below lives in memory: a reload brings the sample data back, nothing leaves the browser
+  const TRIAL = 'https://app.graftlog.co.uk/sign-up';
+  const LIMIT = 3; // records a visitor may add before we point them at the free trial
+
+  const icon = {
+    pipeline: '<path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/>',
+    schedule: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+    customers: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    invoices: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+    recurring: '<path d="M21 2v6h-6M3 12a9 9 0 0 1 15-6.7L21 8M3 22v-6h6M21 12a9 9 0 0 1-15 6.7L3 16"/>',
+    archive: '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/>',
+    bookkeeping: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+    reports: '<path d="M18 20V10M12 20V4M6 20v-6"/>',
+    suppliers: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/>',
+    help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+    more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  };
+  const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon[k]}</svg>`;
+
+  // Same menu, same order as the app's sidebar
+  const PAGES = [
+    ['pipeline', 'Pipeline'], ['schedule', 'Schedule'], ['customers', 'Customers'], ['invoices', 'Invoices'],
+    ['recurring', 'Recurring'], ['archive', 'Archive'], ['bookkeeping', 'Bookkeeping'], ['reports', 'Reports'],
+    ['suppliers', 'Suppliers'], ['help', 'Help'], ['settings', 'Settings'],
+  ];
+  const TABS = ['pipeline', 'customers', 'invoices', 'settings'];
+
+  // Formatting: en-GB money and dates
+  const gbp = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
+  const gbp2 = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+  const dShort = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
+  const dLong = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const dMonth = new Intl.DateTimeFormat('en-GB', { month: 'short' });
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const day = n => { const d = new Date(today); d.setDate(d.getDate() + n); return d; };
+
+  // Sample data. Phone numbers use Ofcom's drama range (07700 900xxx), emails use example.com
+  const customers = [
+    { id: 'c1', name: 'Dave Thornton', phone: '07700 900101', email: 'dave.thornton@example.com', town: 'Leeds' },
+    { id: 'c2', name: 'Priya Shah', phone: '07700 900214', email: 'priya.shah@example.com', town: 'Harrogate' },
+    { id: 'c3', name: 'Tom Ellery', phone: '07700 900327', email: 'tom.ellery@example.com', town: 'Wakefield' },
+    { id: 'c4', name: 'Sarah Okafor', phone: '07700 900438', email: 'sarah.okafor@example.com', town: 'Leeds' },
+    { id: 'c5', name: 'Mark Hughes', phone: '07700 900542', email: 'mark.hughes@example.com', town: 'Otley' },
+    { id: 'c6', name: 'Jenny Walsh', phone: '07700 900655', email: 'jenny.walsh@example.com', town: 'Bradford' },
+    { id: 'c7', name: 'Ahmed Rahman', phone: '07700 900763', email: 'ahmed.rahman@example.com', town: 'Leeds' },
+    { id: 'c8', name: 'Lucy Brennan', phone: '07700 900879', email: 'lucy.brennan@example.com', town: 'Ilkley' },
+  ];
+  const STATUS = [
+    ['enquiry', 'Enquiry'], ['quoted', 'Quoted'], ['in_progress', 'In progress'], ['ready', 'Ready'], ['invoiced', 'Invoiced'], ['paid', 'Paid'],
+  ];
+  const statusName = Object.fromEntries(STATUS);
+  let jobSeq = 42;
+  const job = (customer, title, status, due, items, notes = []) => ({ id: 'j' + (++jobSeq), no: String(jobSeq).padStart(4, '0'), customer, title, status, due: day(due), items, notes, isNew: false });
+  const jobs = [
+    job('c1', 'Kitchen install', 'enquiry', 9, [], ['Called Monday 08:12. Wants units out and new ones in before Christmas.']),
+    job('c5', 'Garden wall repair', 'enquiry', 14, []),
+    job('c2', 'Loft boarding and ladder', 'quoted', 6, [['Boarding, 30 m²', 1, 690], ['Loft ladder, fitted', 1, 340]], ['Quote sent. Follow up Thursday.']),
+    job('c8', 'Bathroom refit', 'quoted', 21, [['Strip out and dispose', 1, 450], ['Tiling', 1, 1250], ['Suite, fitted', 1, 1600]]),
+    job('c3', 'Rear extension: first fix', 'in_progress', 2, [['Labour, 4 days', 4, 280], ['Timber and fixings', 1, 520]], ['Joists in. Electrician booked for Friday.']),
+    job('c7', 'Replace back door', 'in_progress', 1, [['Composite door, supplied and fitted', 1, 980]]),
+    job('c4', 'Patio and steps', 'ready', -1, [['Indian sandstone, 18 m²', 1, 1180], ['Labour, 3 days', 3, 260]], ['Finished. Customer happy with the steps.']),
+    job('c6', 'Fence panels, 6 bays', 'invoiced', -12, [['Panels and posts', 6, 95], ['Labour', 1, 380]]),
+    job('c2', 'Garage roof felt', 'invoiced', -4, [['Torch-on felt, 22 m²', 1, 860]]),
+    job('c5', 'Driveway edging', 'paid', -20, [['Kerb edging, 14 m', 1, 640]]),
+    job('c1', 'Porch rebuild', 'paid', -34, [['Labour and materials', 1, 2040]]),
+    job('c4', 'Shed base', 'paid', -45, [['Concrete base, 3 x 2 m', 1, 420]]),
+  ];
+  const total = j => j.items.reduce((s, [, q, p]) => s + q * p, 0);
+  let invSeq = 1017;
+  const invoices = jobs.filter(j => j.status === 'invoiced' || j.status === 'paid').map(j => ({
+    no: 'INV-' + (++invSeq), job: j.id, customer: j.customer, amount: total(j),
+    sent: day(j.status === 'paid' ? -40 + invSeq % 7 : (j.title.startsWith('Fence') ? -12 : -4)),
+    status: j.status === 'paid' ? 'paid' : 'sent',
+  }));
+  const recurring = [
+    { title: 'Gutter clear', customer: 'c6', every: 'Every 6 months', next: day(18), amount: 120 },
+    { title: 'Boiler room check', customer: 'c7', every: 'Every year', next: day(40), amount: 85 },
+    { title: 'Communal hallway touch-up', customer: 'c3', every: 'Every 3 months', next: day(9), amount: 240 },
+  ];
+  const expenses = [
+    { date: day(-2), what: 'Timber and fixings, rear extension', who: 'Jewson', amount: 412.6, status: 'approved' },
+    { date: day(-3), what: 'Diesel', who: 'Shell', amount: 78.4, status: 'approved' },
+    { date: day(-6), what: 'Sandstone slabs', who: 'Marshalls stockist', amount: 836, status: 'draft' },
+    { date: day(-9), what: 'Skip hire', who: 'Local skip hire', amount: 260, status: 'approved' },
+    { date: day(-15), what: 'Van insurance', who: 'Insurer', amount: 96.5, status: 'approved' },
+  ];
+  const suppliers = [
+    { name: 'Jewson', what: 'Timber, sheet materials', phone: '0113 496 0101', account: 'Trade account' },
+    { name: 'Travis Perkins', what: 'Building materials', phone: '0113 496 0202', account: 'Trade account' },
+    { name: 'Screwfix', what: 'Fixings, tools', phone: '0113 496 0303', account: 'Card' },
+    { name: 'Local skip hire', what: 'Skips, waste', phone: '0113 496 0404', account: 'Invoice, 30 days' },
+  ];
+  const cust = id => customers.find(c => c.id === id);
+
+  // How many records this visitor has added; kept for the tab so a reload does not reset the limit
+  let added = 0;
+  try { added = +sessionStorage.getItem('graftlog-demo-added') || 0; } catch {}
+  const bump = () => { added++; try { sessionStorage.setItem('graftlog-demo-added', added); } catch {} };
+  const left = () => Math.max(0, LIMIT - added);
+
+  const view = document.getElementById('view');
+  const dlg = document.getElementById('dlg');
+  const toastEl = document.getElementById('toast');
+  let toastTimer;
+  const toast = msg => {
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('on'), 3200);
+  };
+  const badge = s => {
+    const map = { enquiry: '', quoted: 'info', in_progress: 'warn', ready: 'warn', invoiced: 'info', paid: 'ok', sent: 'info', draft: '', approved: 'ok', overdue: 'bad' };
+    const name = { sent: 'Sent', draft: 'Draft', approved: 'Approved', overdue: 'Overdue' }[s] || statusName[s];
+    return `<span class="badge ${map[s] || ''}">${name}</span>`;
+  };
+  const overdue = inv => inv.status === 'sent' && (today - inv.sent) / 864e5 > 7;
+  const demoOnly = what => toast(`${what} is switched off in the demo. Start a free trial to use it.`);
+
+  // Navigation
+  const linkHtml = ([key, label], cls = 'navlink') => `<a class="${cls}" href="#/${key}" data-key="${key}">${svg(key)}<span>${label}</span></a>`;
+  document.getElementById('sidenav').innerHTML = PAGES.map(p => linkHtml(p)).join('');
+  const tabs = document.getElementById('tabs');
+  const more = document.getElementById('more');
+  tabs.innerHTML = PAGES.filter(p => TABS.includes(p[0])).slice(0, 3).map(p => linkHtml(p, '')).join('')
+    + linkHtml(PAGES.find(p => p[0] === 'settings'), '')
+    + `<button type="button" aria-expanded="false" aria-controls="more">${svg('more')}<span>More</span></button>`;
+  more.innerHTML = PAGES.filter(p => !TABS.includes(p[0])).map(p => linkHtml(p)).join('');
+  const moreBtn = tabs.querySelector('button');
+  const setMore = open => { more.dataset.open = open; moreBtn.setAttribute('aria-expanded', open); };
+  moreBtn.addEventListener('click', () => setMore(more.dataset.open !== 'true'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && more.dataset.open === 'true') { setMore(false); moreBtn.focus(); } });
+
+  const pages = {
+    pipeline() {
+      const due = invoices.filter(overdue);
+      const cols = STATUS.filter(([s]) => s !== 'paid').map(([s, name]) => {
+        const list = jobs.filter(j => j.status === s);
+        return `<section class="col" aria-label="${name}"><h2>${name}<span>${list.length}</span></h2>
+          ${list.length ? list.map(j => `<a class="jobcard" href="#/jobs/${j.id}"><b>${esc(j.title)}${j.isNew ? '<span class="badge info new">New</span>' : ''}</b><span>${esc(cust(j.customer).name)}</span>
+            <span class="meta"><span>Due ${dShort.format(j.due)}</span><span>${total(j) ? gbp.format(total(j)) : 'No quote yet'}</span></span></a>`).join('') : '<p class="none">No jobs here</p>'}
+        </section>`;
+      }).join('');
+      return `<div class="head"><div><h1>Pipeline</h1><p>Every open job, from first call to invoice.</p></div><button class="btn" type="button" data-act="new-job">New job</button></div>
+        ${due.length ? `<div class="chase"><span>${due.length} invoice${due.length > 1 ? 's are' : ' is'} more than 7 days overdue.</span><a class="btn ghost" href="#/invoices">Chase now</a></div>` : ''}
+        <div class="board">${cols}</div>`;
+    },
+    schedule() {
+      const days = Array.from({ length: 7 }, (_, i) => day(i));
+      const open = jobs.filter(j => j.status !== 'paid' && j.status !== 'invoiced');
+      return `<div class="head"><div><h1>Schedule</h1><p>The next 7 days.</p></div><button class="btn" type="button" data-act="new-job">New job</button></div>
+        <div class="week">${days.map(d => {
+          const list = open.filter(j => j.due.getTime() === d.getTime());
+          return `<section class="day${d.getTime() === today.getTime() ? ' today' : ''}"><h2>${dLong.format(d)}</h2>
+            ${list.map(j => `<a class="slot" href="#/jobs/${j.id}"><b>${esc(j.title)}</b>${esc(cust(j.customer).name)}</a>`).join('') || '<p class="muted">Nothing booked</p>'}</section>`;
+        }).join('')}</div>
+        <div class="card pad gap-top"><h2>Coming up</h2>
+          ${open.filter(j => j.due > days[6]).sort((a, b) => a.due - b.due).map(j => `<p><a href="#/jobs/${j.id}">${esc(j.title)}</a> <span class="muted">${esc(cust(j.customer).name)}, ${dLong.format(j.due)}</span></p>`).join('') || '<p class="muted">Nothing else booked.</p>'}</div>`;
+    },
+    customers() {
+      return `<div class="head"><div><h1>Customers</h1><p>${customers.length} customers</p></div><button class="btn" type="button" data-act="new-customer">New customer</button></div>
+        <div class="card tablewrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Town</th><th class="num">Jobs</th><th>Email</th></tr></thead><tbody>
+        ${customers.map(c => `<tr class="link" data-href="#/customers/${c.id}"><td><a href="#/customers/${c.id}">${esc(c.name)}</a>${c.isNew ? ' <span class="badge info">New</span>' : ''}</td><td>${esc(c.phone)}</td><td>${esc(c.town)}</td><td class="num">${jobs.filter(j => j.customer === c.id).length}</td><td class="muted">${esc(c.email)}</td></tr>`).join('')}
+        </tbody></table></div>`;
+    },
+    customer(id) {
+      const c = cust(id);
+      if (!c) return pages.missing();
+      const list = jobs.filter(j => j.customer === id);
+      const spent = invoices.filter(i => i.customer === id && i.status === 'paid').reduce((s, i) => s + i.amount, 0);
+      return `<a class="backlink" href="#/customers">Back to customers</a>
+        <div class="head"><div><h1>${esc(c.name)}</h1><p>${esc(c.town)}</p></div><button class="btn" type="button" data-act="new-job" data-customer="${c.id}">New job for ${esc(c.name.split(' ')[0])}</button></div>
+        <div class="grid two"><div class="card pad detail"><h2>Contact</h2><dl><dt>Phone</dt><dd>${esc(c.phone)}</dd><dt>Email</dt><dd>${esc(c.email)}</dd><dt>Town</dt><dd>${esc(c.town)}</dd><dt>Paid to date</dt><dd>${gbp.format(spent)}</dd></dl></div>
+        <div class="card pad"><h2>Jobs</h2>${list.length ? list.map(j => `<p><a href="#/jobs/${j.id}">${esc(j.title)}</a> ${badge(j.status)}</p>`).join('') : '<p class="muted">No jobs yet.</p>'}</div></div>`;
+    },
+    job(id) {
+      const j = jobs.find(x => x.id === id);
+      if (!j) return pages.missing();
+      const c = cust(j.customer);
+      const idx = STATUS.findIndex(([s]) => s === j.status);
+      const next = STATUS[idx + 1];
+      const nextLabel = { quoted: 'Send quote', in_progress: 'Start job', ready: 'Mark job done', invoiced: 'Send invoice', paid: 'Mark paid' };
+      return `<a class="backlink" href="#/pipeline">Back to pipeline</a>
+        <div class="head"><div><h1>${esc(j.title)}</h1><p>Job no. ${j.no} for <a href="#/customers/${c.id}">${esc(c.name)}</a></p></div>
+          <div class="acts-row">${next ? `<button class="btn" type="button" data-act="advance" data-id="${j.id}">${nextLabel[next[0]]}</button>` : ''}<button class="btn ghost" type="button" data-act="off" data-what="Printing job labels">Print label</button></div></div>
+        <div class="steps" aria-label="Job progress">${STATUS.map(([s, n], i) => `<span class="${i < idx ? 'done' : i === idx ? 'now' : ''}"${i === idx ? ' aria-current="step"' : ''}>${n}</span>`).join('')}</div>
+        <div class="grid two">
+          <div class="card tablewrap"><table><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Amount</th></tr></thead><tbody>
+            ${j.items.length ? j.items.map(([d, q, p]) => `<tr><td>${esc(d)}</td><td class="num">${q}</td><td class="num">${gbp2.format(p)}</td><td class="num">${gbp2.format(q * p)}</td></tr>`).join('') : '<tr><td colspan="4" class="empty">No line items yet. Add them when you quote.</td></tr>'}
+            </tbody><tfoot><tr><th>Total</th><th></th><th></th><th class="num">${gbp2.format(total(j))}</th></tr></tfoot></table></div>
+          <div class="card pad detail"><h2>Details</h2><dl><dt>Status</dt><dd>${badge(j.status)}</dd><dt>Due</dt><dd>${dLong.format(j.due)}</dd><dt>Phone</dt><dd>${esc(c.phone)}</dd></dl>
+            <h2 class="gap-top">Notes</h2>${j.notes.length ? `<ul class="notes">${j.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '<p class="muted">No notes yet.</p>'}
+            <p class="gap-top"><button class="btn ghost" type="button" data-act="off" data-what="Adding photos">Add photos</button></p></div>
+        </div>`;
+    },
+    invoices() {
+      const out = invoices.filter(i => i.status === 'sent').reduce((s, i) => s + i.amount, 0);
+      return `<div class="head"><div><h1>Invoices</h1><p>${gbp.format(out)} outstanding</p></div></div>
+        <div class="card tablewrap"><table><thead><tr><th>Invoice</th><th>Customer</th><th>Sent</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody>
+        ${invoices.slice().reverse().map(i => `<tr class="link" data-href="#/invoices/${i.no}"><td><a href="#/invoices/${i.no}">${i.no}</a></td><td>${esc(cust(i.customer).name)}</td><td>${dShort.format(i.sent)}</td><td class="num">${gbp2.format(i.amount)}</td><td>${badge(overdue(i) ? 'overdue' : i.status)}${overdue(i) ? ` <button class="btn ghost sm" type="button" data-act="off" data-what="Sending chaser emails">Send chaser</button>` : ''}</td></tr>`).join('')}
+        </tbody></table></div>`;
+    },
+    recurring() {
+      return `<div class="head"><div><h1>Recurring</h1><p>Jobs that come round again. GraftLog adds them to the pipeline for you.</p></div><button class="btn" type="button" data-act="off" data-what="Adding recurring jobs">New recurring job</button></div>
+        <div class="card tablewrap"><table><thead><tr><th>Job</th><th>Customer</th><th>Repeats</th><th>Next</th><th class="num">Price</th></tr></thead><tbody>
+        ${recurring.map(r => `<tr><td>${esc(r.title)}</td><td>${esc(cust(r.customer).name)}</td><td>${r.every}</td><td>${dLong.format(r.next)}</td><td class="num">${gbp.format(r.amount)}</td></tr>`).join('')}
+        </tbody></table></div>`;
+    },
+    archive() {
+      const list = jobs.filter(j => j.status === 'paid');
+      return `<div class="head"><div><h1>Archive</h1><p>Paid and finished jobs.</p></div></div>
+        <div class="card tablewrap"><table><thead><tr><th>Job</th><th>Customer</th><th>Due</th><th class="num">Total</th><th>Status</th></tr></thead><tbody>
+        ${list.length ? list.map(j => `<tr class="link" data-href="#/jobs/${j.id}"><td><a href="#/jobs/${j.id}">${esc(j.title)}</a></td><td>${esc(cust(j.customer).name)}</td><td>${dShort.format(j.due)}</td><td class="num">${gbp.format(total(j))}</td><td>${badge('paid')}</td></tr>`).join('') : '<tr><td colspan="5" class="empty">Nothing archived yet.</td></tr>'}
+        </tbody></table></div>`;
+    },
+    bookkeeping() {
+      const spent = expenses.reduce((s, e) => s + e.amount, 0);
+      return `<div class="head"><div><h1>Bookkeeping</h1><p>${gbp2.format(spent)} spent in the last 30 days. Syncs with Xero or QuickBooks in the full version.</p></div><button class="btn" type="button" data-act="off" data-what="Adding expenses">Add expense</button></div>
+        <div class="card tablewrap"><table><thead><tr><th>Date</th><th>What</th><th>Supplier</th><th class="num">Amount</th><th>Status</th></tr></thead><tbody>
+        ${expenses.map(e => `<tr><td>${dShort.format(e.date)}</td><td>${esc(e.what)}</td><td>${esc(e.who)}</td><td class="num">${gbp2.format(e.amount)}</td><td>${badge(e.status)}</td></tr>`).join('')}
+        </tbody></table></div>`;
+    },
+    reports() {
+      const months = [3120, 4480, 3960, 5210, 6040, 8240];
+      const max = Math.max(...months);
+      const paid = invoices.filter(i => i.status === 'paid').reduce((s, i) => s + i.amount, 0);
+      const out = invoices.filter(i => i.status === 'sent').reduce((s, i) => s + i.amount, 0);
+      const pipe = jobs.filter(j => ['quoted', 'in_progress', 'ready'].includes(j.status)).reduce((s, j) => s + total(j), 0);
+      return `<div class="head"><div><h1>Reports</h1><p>How the business is doing.</p></div></div>
+        <div class="grid stats">
+          <div class="card pad stat"><span>Paid this month</span><b>${gbp.format(months[5])}</b><small>Up ${Math.round((months[5] / months[4] - 1) * 100)}% on last month</small></div>
+          <div class="card pad stat"><span>Outstanding</span><b>${gbp.format(out)}</b><small>${invoices.filter(i => i.status === 'sent').length} invoices waiting</small></div>
+          <div class="card pad stat"><span>Work in the pipeline</span><b>${gbp.format(pipe)}</b><small>Quoted, in progress and ready</small></div>
+          <div class="card pad stat"><span>Paid on these sample jobs</span><b>${gbp.format(paid)}</b><small>From the archive</small></div>
+        </div>
+        <div class="card pad gap-top"><h2>Paid each month</h2>
+          <div class="bars" role="img" aria-label="Paid each month, last six months: ${months.map((m, i) => `${dMonth.format(new Date(today.getFullYear(), today.getMonth() - 5 + i, 1))} ${gbp.format(m)}`).join(', ')}">
+          ${months.map((m, i) => `<div class="bar${i === 5 ? ' now' : ''}"><i style="height:${Math.round(m / max * 100)}%"></i><b>${gbp.format(m)}</b><span>${dMonth.format(new Date(today.getFullYear(), today.getMonth() - 5 + i, 1))}</span></div>`).join('')}
+          </div></div>`;
+    },
+    suppliers() {
+      return `<div class="head"><div><h1>Suppliers</h1><p>Who you buy from.</p></div><button class="btn" type="button" data-act="off" data-what="Adding suppliers">New supplier</button></div>
+        <div class="card tablewrap"><table><thead><tr><th>Name</th><th>Supplies</th><th>Phone</th><th>Account</th></tr></thead><tbody>
+        ${suppliers.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.what)}</td><td>${esc(s.phone)}</td><td>${esc(s.account)}</td></tr>`).join('')}
+        </tbody></table></div>`;
+    },
+    help() {
+      const qa = [
+        ['How do I add a job?', 'Press New job on the Pipeline. Pick the customer, say what the job is and when it is due.'],
+        ['How do I send a quote?', 'Open the job, add line items and press Send quote. The customer gets a branded PDF by email.'],
+        ['Can customers pay by card?', 'Yes. Invoices carry a pay link, and the job moves to Paid when the money lands.'],
+        ['Does it work on my phone?', 'Yes. GraftLog works in your phone’s browser and can be added to your home screen.'],
+      ];
+      return `<div class="head"><div><h1>Help</h1><p>Answers to the usual questions.</p></div></div>
+        <div class="grid two"><div class="card pad">${qa.map(([q, a]) => `<h2>${q}</h2><p class="muted gap-bottom">${a}</p>`).join('')}</div>
+        <div class="card pad"><h2>Customer support</h2><p class="muted gap-bottom">Support is not available in this demonstration. Start a free 14-day trial and our team will help you get set up, bring your customers across and answer questions along the way.</p><a class="btn" href="${TRIAL}">Start free trial</a></div></div>`;
+    },
+    settings() {
+      return `<div class="head"><div><h1>Settings</h1><p>Your business details, as they appear on quotes and invoices.</p></div></div>
+        <form class="card pad grid narrow" data-act="settings">
+          <label class="field">Business name<input value="Hale &amp; Co. Building" autocomplete="off"></label>
+          <label class="field">Trade<select><option>Builder</option><option>Electrician</option><option>Plumber</option><option>Joiner</option></select></label>
+          <label class="field">Invoice payment terms<select><option>14 days</option><option>30 days</option><option>On receipt</option></select></label>
+          <label class="field">Chasing overdue invoices<select><option>Ask me first</option><option>Chase automatically</option></select></label>
+          <p><button class="btn" type="submit">Save changes</button></p>
+        </form>`;
+    },
+    invoice(no) {
+      const i = invoices.find(x => x.no === no);
+      if (!i) return pages.missing();
+      const j = jobs.find(x => x.id === i.job);
+      const c = cust(i.customer);
+      const dueBy = new Date(i.sent); dueBy.setDate(dueBy.getDate() + 14);
+      return `<a class="backlink" href="#/invoices">Back to invoices</a>
+        <div class="head"><div><h1>${i.no}</h1><p>${esc(j.title)} for ${esc(c.name)} ${badge(overdue(i) ? 'overdue' : i.status)}</p></div>
+          <div class="acts-row"><button class="btn ghost" type="button" data-act="off" data-what="Downloading PDFs">Download PDF</button>${i.status === 'sent' ? `<button class="btn" type="button" data-act="off" data-what="Taking card payments">Record payment</button>` : ''}</div></div>
+        <article class="card doc-inv" aria-label="Invoice ${i.no}">
+          <header class="di-head"><div><p class="di-title">Invoice</p><p class="di-no">${i.no}</p></div>
+            <div class="di-from"><b>Hale &amp; Co. Building</b><span>12 Station Road, Leeds LS1 4AB</span><span>accounts@haleandco.example</span></div></header>
+          <div class="di-meta"><div><span class="muted">Bill to</span><b>${esc(c.name)}</b><span>${esc(c.town)}</span></div>
+            <dl><dt>Issued</dt><dd>${dLong.format(i.sent)}</dd><dt>Due</dt><dd>${dLong.format(dueBy)}</dd><dt>Job</dt><dd>${esc(j.title)}</dd></dl></div>
+          <div class="tablewrap"><table><thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>
+            ${j.items.map(([d, q, p]) => `<tr><td>${esc(d)}</td><td class="num">${q}</td><td class="num">${gbp2.format(p)}</td><td class="num">${gbp2.format(q * p)}</td></tr>`).join('')}
+            </tbody><tfoot><tr><th colspan="3" class="num">Subtotal</th><td class="num">${gbp2.format(i.amount)}</td></tr>
+            <tr><th colspan="3" class="num">VAT (not VAT registered)</th><td class="num">${gbp2.format(0)}</td></tr>
+            <tr class="di-due"><th colspan="3" class="num">Amount due</th><td class="num">${gbp2.format(i.status === 'paid' ? 0 : i.amount)}</td></tr></tfoot></table></div>
+          <p class="di-pay"><b>How to pay:</b> pay by card with the link in the email, or by bank transfer quoting ${i.no}.</p>
+        </article>`;
+    },
+    missing() {
+      return `<div class="head"><div><h1>Not found</h1><p>That page is not in the demo.</p></div></div><a class="btn" href="#/pipeline">Go to the pipeline</a>`;
+    },
+  };
+
+  function render() {
+    const [, key = 'pipeline', id] = location.hash.split('/');
+    const section = key === 'jobs' ? 'pipeline' : key;
+    let html;
+    if (key === 'jobs') html = pages.job(id);
+    else if (key === 'invoices' && id) html = pages.invoice(id);
+    else if (key === 'customers' && id) html = pages.customer(id);
+    else html = (pages[key] || pages.missing)();
+    view.innerHTML = html;
+    document.querySelectorAll('[data-key]').forEach(a => {
+      if (a.dataset.key === section) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    const label = (PAGES.find(p => p[0] === section) || [, 'Demo'])[1];
+    document.title = `${label}: GraftLog demo`;
+    setMore(false);
+  }
+
+  // Forms in a dialog, capped at LIMIT new records
+  function limitReached() {
+    dlg.innerHTML = `<div class="body"><h2>That's the end of the demo</h2>
+      <p>You've added ${LIMIT} records, which is as far as the demonstration goes. Start a free 14-day trial to add as many jobs and customers as you like, keep them, and get help from our support team.</p>
+      <p class="left">No card required. Cancel anytime.</p>
+      <div class="foot"><button class="btn ghost" type="button" data-close>Keep looking around</button><a class="btn" href="${TRIAL}">Start free trial</a></div></div>`;
+    dlg.showModal();
+  }
+  const remaining = () => `<p class="left">Demo: you can add ${left()} more record${left() === 1 ? '' : 's'}. Nothing is saved.</p>`;
+
+  function newJob(preset) {
+    if (!left()) return limitReached();
+    dlg.innerHTML = `<form method="dialog" data-act="save-job"><h2>New job</h2>
+      <label class="field">Customer<select name="customer" required>${customers.map(c => `<option value="${c.id}"${c.id === preset ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+      <label class="field">What's the job?<input name="title" required maxlength="60" placeholder="For example: kitchen install"></label>
+      <label class="field">Booked for<input name="due" type="date" required value="${day(7).toLocaleDateString('en-CA')}"></label>
+      <label class="field">Quote amount, if you know it<input name="amount" type="number" min="0" max="100000" step="1" inputmode="numeric" placeholder="£"></label>
+      ${remaining()}
+      <div class="foot"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn" type="submit">Add job</button></div></form>`;
+    dlg.showModal();
+    dlg.querySelector('[name=title]').focus();
+  }
+  function newCustomer() {
+    if (!left()) return limitReached();
+    dlg.innerHTML = `<form method="dialog" data-act="save-customer"><h2>New customer</h2>
+      <label class="field">Name<input name="name" required maxlength="50" autocomplete="off"></label>
+      <label class="field">Phone<input name="phone" type="tel" maxlength="20" autocomplete="off"></label>
+      <label class="field">Town<input name="town" maxlength="40" autocomplete="off"></label>
+      ${remaining()}
+      <div class="foot"><button class="btn ghost" type="button" data-close>Cancel</button><button class="btn" type="submit">Add customer</button></div></form>`;
+    dlg.showModal();
+    dlg.querySelector('[name=name]').focus();
+  }
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-act], [data-close], tr[data-href]');
+    if (!t) return;
+    if (t.matches('tr[data-href]')) { if (!e.target.closest('a, button')) location.hash = t.dataset.href; return; }
+    if (t.hasAttribute('data-close')) { dlg.close(); return; }
+    const act = t.dataset.act;
+    if (act === 'new-job') newJob(t.dataset.customer);
+    else if (act === 'new-customer') newCustomer();
+    else if (act === 'off') demoOnly(t.dataset.what);
+    else if (act === 'advance') {
+      const j = jobs.find(x => x.id === t.dataset.id);
+      const idx = STATUS.findIndex(([s]) => s === j.status);
+      j.status = STATUS[idx + 1][0];
+      const inv = invoices.find(i => i.job === j.id);
+      if (j.status === 'invoiced' && !inv) invoices.push({ no: 'INV-' + (++invSeq), job: j.id, customer: j.customer, amount: total(j), sent: new Date(today), status: 'sent' });
+      if (j.status === 'paid' && inv) inv.status = 'paid';
+      if (j.status === 'invoiced') {
+        location.hash = '#/invoices/' + invoices.find(i => i.job === j.id).no;
+        toast(`Invoice sent to ${cust(j.customer).name} with a pay-by-card link.`);
+        return;
+      }
+      render();
+      toast(`Moved to ${statusName[j.status]}. In the demo no email goes to the customer.`);
+    }
+  });
+  dlg.addEventListener('submit', e => {
+    const f = e.target;
+    const data = Object.fromEntries(new FormData(f));
+    if (f.dataset.act === 'save-job') {
+      const amount = Math.min(100000, Math.max(0, Math.round(+data.amount || 0)));
+      const j = job(data.customer, data.title.trim().slice(0, 60), amount ? 'quoted' : 'enquiry', 0, amount ? [['Quoted price', 1, amount]] : []);
+      j.due = new Date(data.due + 'T00:00:00');
+      if (isNaN(j.due)) j.due = day(7);
+      j.isNew = true;
+      jobs.unshift(j);
+      bump();
+      location.hash = '#/pipeline';
+      render();
+      toast(document.documentElement.classList.contains('video') ? `Job added for ${cust(j.customer).name}.` : `Job added. ${left() ? `${left()} more in the demo.` : 'That was the last one in the demo.'}`);
+    } else if (f.dataset.act === 'save-customer') {
+      const c = { id: 'c' + (customers.length + 1) + 'n' + added, name: data.name.trim().slice(0, 50), phone: data.phone.trim().slice(0, 20) || 'Not given', email: 'Not given', town: data.town.trim().slice(0, 40) || 'Not given', isNew: true };
+      customers.unshift(c);
+      bump();
+      render();
+      toast(`Customer added. ${left() ? `${left()} more in the demo.` : 'That was the last one in the demo.'}`);
+    }
+  });
+  view.addEventListener('submit', e => {
+    if (e.target.dataset.act === 'settings') { e.preventDefault(); demoOnly('Saving settings'); }
+  });
+
+  addEventListener('hashchange', () => { render(); view.focus({ preventScroll: true }); scrollTo(0, 0); });
+  render();
+})();
+</script>
+</body>
+</html>
